@@ -36,10 +36,10 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
 
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Card Media Section */}
-          <div className="relative aspect-video md:aspect-auto md:h-full overflow-hidden bg-slate-950">
+          <div className="relative aspect-video md:aspect-auto md:h-full overflow-hidden bg-[#ececee]">
             <img
               src={tyreImage(tire.image)} onError={onTyreImageError}
-              alt={tire.name}
+              alt={`${tire.name} ${tire.size} tyre`}
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />
@@ -53,7 +53,7 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
               <h3 className="font-display text-2xl font-extrabold text-white leading-tight">
                 {tire.name}
               </h3>
-              <p className="text-xs text-slate-300 mt-1">Haider Brothers Traders, Lahore</p>
+              <p className="text-xs text-slate-300 mt-1">Picture for guidance. Tread design can differ.</p>
             </div>
           </div>
 

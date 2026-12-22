@@ -113,7 +113,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
   const [loading, setLoading] = useState<boolean>(true);
 
   // Dynamic state selectors
-  const [activeSegment, setActiveSegment] = useState<'all' | 'hot' | 'new' | 'famous'>('all');
+  const [activeSegment, setActiveSegment] = useState<string>('all');
   const [selectedBrand, setSelectedBrand] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [priceSort, setPriceSort] = useState<'none' | 'low-high' | 'high-low'>('none');
@@ -199,7 +199,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
 
   // Master Filter and Sorting engine for dynamic Catalogue list
   const filteredCatalogProducts = products.filter((tire) => {
-    const matchesSegment = activeSegment === 'all' || tire.segment === activeSegment;
+    const matchesSegment = activeSegment === 'all' || tire.segment === activeSegment || tire.badge === activeSegment;
     const matchesBrand = selectedBrand === 'All' || tire.brand.toLowerCase() === selectedBrand.toLowerCase();
     
     const searchString = `${tire.name} ${tire.brand} ${tire.size} ${tire.feature} ${tire.description}`.toLowerCase();
@@ -395,7 +395,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
                 Full Tyre Inventory Catalogue
               </h1>
               <p className={`text-sm mt-3 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                Search by size or brand, then tap the WhatsApp button for today's rate and stock.
+                Search by size or brand, then tap the WhatsApp button for today's rate and stock. Pictures are for guidance; tread design can differ.
               </p>
             </div>
 
@@ -448,15 +448,18 @@ export default function App({ initialPage }: { initialPage?: string }) {
               {/* Row 2: Segments */}
               <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/5">
                 <span className={`text-xs font-mono font-bold tracking-wider uppercase block ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                  Filter by group
+                  Filter by type
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { id: 'all', label: 'All Products' },
-                    { id: 'hot', label: 'Popular sizes' },
-                    { id: 'new', label: '🆕 New arrivals' },
-                    { id: 'famous', label: 'More tyres' }
-                  ].filter((seg) => seg.id === 'all' || products.some((p) => p.segment === seg.id)).map((seg) => (
+                    { id: 'all', label: 'All tyres' },
+                    { id: 'hot', label: 'Popular' },
+                    { id: 'new', label: 'New arrivals' },
+                    { id: 'Car', label: 'Car' },
+                    { id: 'SUV & 4x4', label: 'SUV & 4x4' },
+                    { id: 'Performance', label: 'Performance' },
+                    { id: 'Van & pickup', label: 'Van & pickup' }
+                  ].filter((seg) => seg.id === 'all' || products.some((p) => p.segment === seg.id || p.badge === seg.id)).map((seg) => (
                     <button
                       key={seg.id}
                       onClick={() => setActiveSegment(seg.id as any)}

@@ -36,7 +36,8 @@ export const BUSINESS_INFO = {
 };
 
 export const BRANDS = [
-  { name: "Autogrip", hasDirectAccent: true },
+  { name: "GTR", hasDirectAccent: true },
+  { name: "Autogrip", hasDirectAccent: false },
   { name: "Michelin", hasDirectAccent: false },
   { name: "Bridgestone", hasDirectAccent: false },
   { name: "Pirelli", hasDirectAccent: false },
@@ -46,6 +47,7 @@ export const BRANDS = [
   { name: "Continental", hasDirectAccent: false },
   { name: "Yokohama", hasDirectAccent: false },
   { name: "Hankook", hasDirectAccent: false },
+  { name: "Kumho", hasDirectAccent: false },
   { name: "Mirage", hasDirectAccent: false }
 ];
 
