@@ -71,13 +71,15 @@ export const LIST: [brand: string, model: string, size: string, type: TyreType, 
 
 const EXTRA_CARS: Record<string, string[]> = { "225/60R17": ["Kia Sportage"], "225/55R18": ["Kia Sportage"] };
 
-const carsFor = (size: string) => [
+export const carsFor = (size: string) => [
   ...new Set((EXTRA_CARS[size] || []).concat(PAK_CAR_FITMENTS.filter((car) => car.variants.some((v) => v.recommendedSize === size)).map((car) => `${car.make} ${car.model}`))),
 ];
 
+export const slugify = (text: string) => text.toLowerCase().replace(/\+/g, " plus").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 export const CATALOGUE: TireProduct[] = LIST.map(([brand, model, size, type, popular]) => {
   const cars = carsFor(size);
-  const slug = `${brand}-${model}-${size}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const slug = slugify(`${brand}-${model}-${size}`);
   return {
     id: `list-${slug}`,
     name: `${brand} ${model}`,
@@ -104,3 +106,15 @@ export function withCatalogue(own: TireProduct[]): TireProduct[] {
 
 export const rateLink = (whatsappUrl: string, tyre: TireProduct) =>
   `${whatsappUrl}?text=${encodeURIComponent(`Hello Haider Brothers, please share today's rate and stock for ${tyre.name}, size ${tyre.size}.`)}`;
+
+/** Page key for a listed tyre; the shop's own database records have no page of their own. */
+export const tyrePage = (tyre: TireProduct) => (tyre.id.startsWith("list-") ? `tyre:${tyre.id.slice(5)}` : null);
+
+const group = (field: "brand" | "size", min: number) =>
+  [...new Set(CATALOGUE.map((tyre) => tyre[field]))]
+    .map((name) => ({ name, slug: slugify(name), tyres: CATALOGUE.filter((tyre) => tyre[field] === name) }))
+    .filter((entry) => entry.tyres.length >= min);
+
+// Only groups with something to compare get a page, so Google does not see near-empty ones.
+export const BRAND_PAGES = group("brand", 3);
+export const SIZE_PAGES = group("size", 2);

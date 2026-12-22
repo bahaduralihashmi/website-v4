@@ -13,5 +13,5 @@ with sync_playwright() as p:
     t=time.time()
     for r in rows:
         d=g.evaluate('t=>draw(t)',dict(brand=r[0],model=r[1],size=r[2],type=r[3]))
-        s=re.sub('[^a-z0-9]+','-',f'{r[0]}-{r[1]}-{r[2]}'.lower()); open(f'{W}/public/images/tyres/{s}.webp','wb').write(base64.b64decode(d.split(',')[1]))
+        s=re.sub('[^a-z0-9]+','-',f'{r[0]}-{r[1]}-{r[2]}'.lower().replace('+',' plus')); open(f'{W}/public/images/tyres/{s}.webp','wb').write(base64.b64decode(d.split(',')[1]))
     print(len(rows),round(time.time()-t,1),'s'); b.close()

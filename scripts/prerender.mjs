@@ -1,5 +1,5 @@
 // Writes one ready-made HTML file per page, plus sitemap.xml, robots.txt and 404.html.
-import {readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 
@@ -9,6 +9,7 @@ const host = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL |
 const site = new URL(host.startsWith('http') ? host : `https://${host}`).origin;
 
 const {render, PAGES, BUSINESS_INFO} = await import(pathToFileURL(path.resolve('.ssr/entry-server.js')).href);
+mkdirSync('dist/tyres', {recursive: true});
 const template = readFileSync('dist/index.html', 'utf8');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const shopId = `${site}/#shop`;
@@ -30,9 +31,11 @@ for (const [key, page] of Object.entries(PAGES)) {
   const url = site + page.path;
   const graph = [shop, {'@type': 'WebPage', '@id': url, url, name: page.title, description: page.description, inLanguage: 'en-PK', about: {'@id': shopId}}];
   if (key === 'home') graph.push({'@type': 'WebSite', name: 'Haider Brothers Traders', alternateName: 'HBT', url: `${site}/`});
-  else graph.push({'@type': 'BreadcrumbList', itemListElement: [
-    {'@type': 'ListItem', position: 1, name: 'Home', item: `${site}/`},
-    {'@type': 'ListItem', position: 2, name: page.label, item: url}]});
+  else graph.push({'@type': 'BreadcrumbList', itemListElement: [PAGES.home, ...(page.parent ? [PAGES[page.parent]] : []), page]
+    .map((p, i) => ({'@type': 'ListItem', position: i + 1, name: p.label, item: site + p.path}))});
+  if (page.image) graph[1].primaryImageOfPage = {'@type': 'ImageObject', url: site + page.image, width: 720, height: 540, caption: `${page.label} tyre (illustration)`};
+  if (page.tyres) graph.push({'@type': 'ItemList', name: page.label, itemListElement: page.tyres.map((slug, i) => ({'@type': 'ListItem', position: i + 1, url: site + PAGES[`tyre:${slug}`].path, name: PAGES[`tyre:${slug}`].label}))});
+  const og = page.image ? {src: page.image, w: 720, h: 540, alt: `${page.label} tyre`} : {src: '/og-image.png', w: 1200, h: 630, alt: 'Haider Brothers Traders, tyre shop in Faisal Town Lahore'};
   if (services[key]) graph.push({'@type': 'Service', name: services[key], serviceType: services[key], url, provider: {'@id': shopId}, areaServed: 'Lahore'});
 
   const head = `<title>${esc(page.title)}</title>
@@ -44,10 +47,10 @@ for (const [key, page] of Object.entries(PAGES)) {
     <meta property="og:title" content="${esc(page.title)}" />
     <meta property="og:description" content="${esc(page.description)}" />
     <meta property="og:url" content="${url}" />
-    <meta property="og:image" content="${site}/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Haider Brothers Traders, tyre shop in Faisal Town Lahore" />
+    <meta property="og:image" content="${site}${og.src}" />
+    <meta property="og:image:width" content="${og.w}" />
+    <meta property="og:image:height" content="${og.h}" />
+    <meta property="og:image:alt" content="${esc(og.alt)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">${JSON.stringify({'@context': 'https://schema.org', '@graph': graph}).replace(/</g, '\\u003c')}</script>`;
   const body = render(key);
@@ -58,8 +61,8 @@ for (const [key, page] of Object.entries(PAGES)) {
 }
 
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${Object.values(PAGES).map((p) => `  <url><loc>${site}${p.path}</loc><priority>${p.priority}</priority></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${Object.values(PAGES).map((p) => `  <url><loc>${site}${p.path}</loc><priority>${p.priority}</priority>${p.image ? `<image:image><image:loc>${site}${p.image}</image:loc></image:image>` : ''}</url>`).join('\n')}
 </urlset>
 `);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`);

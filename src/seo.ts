@@ -1,6 +1,8 @@
 // Single source of truth for page addresses, titles and descriptions.
 // Used by the app (navigation) and by scripts/prerender.mjs (static HTML, sitemap).
-export interface PageSeo { path: string; label: string; title: string; description: string; priority: string }
+import { BRAND_PAGES, CATALOGUE, SIZE_PAGES, carsFor } from "./catalogue";
+
+export interface PageSeo { path: string; label: string; title: string; description: string; priority: string; image?: string; parent?: string; tyres?: string[] }
 
 export const PAGES: Record<string, PageSeo> = {
   home: {
@@ -39,6 +41,37 @@ export const PAGES: Record<string, PageSeo> = {
     description: "Visit Haider Brothers Traders at 36-C-1 Maulana Shaukat Ali Road, Faisal Town, Lahore. Open 24 hours. Map, directions, phone, WhatsApp and FAQs.",
   },
 };
+
+const clip = (text: string, max = 158) => (text.length <= max ? text : `${text.slice(0, text.lastIndexOf(" ", max - 1)).replace(/[,.;]$/, "")}…`);
+const listOf = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}` : items[0]);
+
+for (const { name, slug, tyres } of BRAND_PAGES) {
+  const models = [...new Set(tyres.map((tyre) => tyre.name.slice(name.length + 1)))];
+  const alias = name === "GTR" ? "GTR (General Tyre)" : name;
+  PAGES[`brand:${slug}`] = {
+    path: `/tyres/${slug}`, label: `${name} tyres`, priority: "0.8", parent: "catalogue",
+    title: `${alias} Tyres Price in Lahore, Pakistan | HBT`,
+    description: clip(`${alias} tyres in Faisal Town, Lahore: ${listOf(models.slice(0, 4))}. Get today's price and stock on WhatsApp.`),
+    tyres: tyres.map((tyre) => tyre.id.slice(5)),
+  };
+}
+for (const { name, slug, tyres } of SIZE_PAGES) {
+  const cars = carsFor(name);
+  PAGES[`size:${slug}`] = {
+    path: `/tyres/size-${slug}`, label: `${name} tyres`, priority: "0.8", parent: "catalogue",
+    title: `${name} Tyre Price in Lahore, Pakistan | HBT`,
+    description: clip(`${name} tyres${cars.length ? ` for ${listOf(cars.slice(0, 3))}` : ""} in Lahore: ${listOf([...new Set(tyres.map((tyre) => tyre.brand))])}. Get today's price and stock on WhatsApp.`),
+    tyres: tyres.map((tyre) => tyre.id.slice(5)),
+  };
+}
+for (const tyre of CATALOGUE) {
+  const slug = tyre.id.slice(5), cars = carsFor(tyre.size);
+  PAGES[`tyre:${slug}`] = {
+    path: `/tyres/${slug}`, label: `${tyre.name} ${tyre.size}`, priority: "0.7", parent: "catalogue", image: tyre.image,
+    title: `${tyre.name} ${tyre.size} Price in Lahore | HBT`,
+    description: clip(`${tyre.name} ${tyre.size} tyre${cars.length ? ` for ${listOf(cars.slice(0, 2))}` : ""} in Faisal Town, Lahore. Get today's price and stock on WhatsApp. Fitting and balancing at our shop.`),
+  };
+}
 
 export function pageFromPath(pathname: string): string {
   const clean = pathname.replace(/\/+$/, "") || "/";

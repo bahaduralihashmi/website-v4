@@ -43,6 +43,7 @@ import LocationContact from "./components/LocationContact";
 import FloatingActions from "./components/FloatingActions";
 import VehicleFitmentWidget from "./components/VehicleFitmentWidget";
 import ServicePage from "./components/ServicePages";
+import TyrePages, { TyreLinks } from "./components/TyrePages";
 import PageLink from "./components/PageLink";
 import { CATALOGUE, withCatalogue } from "./catalogue";
 import { applySeo, pageFromPath, pathFor } from "./seo";
@@ -310,6 +311,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
                       tire={tire}
                       darkMode={darkMode}
                       onSelect={(t) => setSelectedTire(t)}
+                    onNavigate={goTo}
                     />
                   ))}
                 </div>
@@ -541,6 +543,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
                     tire={tire}
                     darkMode={darkMode}
                     onSelect={(t) => setSelectedTire(t)}
+                    onNavigate={goTo}
                   />
                 ))}
               </div>
@@ -579,7 +582,13 @@ export default function App({ initialPage }: { initialPage?: string }) {
                 </div>
               </div>
             )}
+            <TyreLinks onNavigate={goTo} darkMode={darkMode} />
           </motion.div>
+        )}
+
+        {/* ONE PAGE PER TYRE, BRAND AND SIZE */}
+        {currentPage.includes(":") && (
+          <TyrePages page={currentPage} darkMode={darkMode} onNavigate={goTo} onSelect={setSelectedTire} />
         )}
 
         {/* SERVICE AND GUIDE PAGES */}

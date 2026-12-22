@@ -2,17 +2,20 @@ import { onTyreImageError, tyreImage } from "../lib/tyreImage";
 import { motion } from "motion/react";
 import { MessageSquare, Compass, Eye, ShoppingCart } from "lucide-react";
 import { TireProduct, BUSINESS_INFO } from "../data";
-import { rateLink } from "../catalogue";
+import { rateLink, tyrePage } from "../catalogue";
+import PageLink from "./PageLink";
 
 interface TireCardProps {
   tire: TireProduct;
   darkMode: boolean;
   onSelect: (tire: TireProduct) => void;
+  onNavigate: (page: string) => void;
   key?: string;
 }
 
-export default function TireCard({ tire, darkMode, onSelect }: TireCardProps) {
+export default function TireCard({ tire, darkMode, onSelect, onNavigate }: TireCardProps) {
   const waLink = rateLink(BUSINESS_INFO.whatsappUrl, tire);
+  const page = tyrePage(tire);
   const hasPrice = tire.price > 0;
   const isAutogrip = String(tire.brand || "").toLowerCase() === "autogrip";
 
@@ -36,11 +39,12 @@ export default function TireCard({ tire, darkMode, onSelect }: TireCardProps) {
       </div>
       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
         <div>
-          <h3 className={`font-display text-lg font-bold tracking-tight leading-snug group-hover:text-brand-orange transition-colors ${darkMode ? "text-white" : "text-slate-900"}`}>{tire.name}</h3>
+          <h3 className={`font-display text-lg font-bold tracking-tight leading-snug group-hover:text-brand-orange transition-colors ${darkMode ? "text-white" : "text-slate-900"}`}>{page ? <PageLink page={page} onNavigate={onNavigate} className="after:absolute after:inset-0">{tire.name}<span className="sr-only"> {tire.size}</span></PageLink> : tire.name}</h3>
           <p className={`text-xs mt-1.5 leading-relaxed line-clamp-2 ${darkMode ? "text-slate-400" : "text-slate-500"}`}>{tire.description}</p>
           <div className={`mt-3 flex items-center space-x-1.5 text-xs font-semibold ${darkMode ? "text-slate-300" : "text-slate-700"}`}><Compass className="w-3.5 h-3.5 text-brand-orange shrink-0" /><span className="truncate">{tire.feature}</span></div>
         </div>
         <div className="pt-4 border-t border-black/5 dark:border-white/5">
+          <div className="relative z-10">
           {hasPrice ? (<>
           <div className="flex items-baseline justify-between mb-4 gap-3"><span className={`text-[10px] uppercase font-mono tracking-wider ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Listed price</span><span className="text-brand-orange font-display text-xl font-extrabold tracking-tight">PKR {tire.price.toLocaleString()}</span></div>
           <div className="grid grid-cols-5 gap-2">
@@ -54,6 +58,7 @@ export default function TireCard({ tire, darkMode, onSelect }: TireCardProps) {
             <a href={waLink} target="_blank" rel="noopener noreferrer" className="col-span-4 flex items-center justify-center gap-2 bg-green-700 hover:bg-green-600 text-white py-3 px-2 rounded-xl text-[13px] leading-tight font-bold transition-all" aria-label={`Get rate for ${tire.name} ${tire.size} on WhatsApp`}><MessageSquare className="w-4 h-4 shrink-0" /><span>Get rate on WhatsApp</span></a>
           </div>
           )}
+          </div>
         </div>
       </div>
     </motion.div>
