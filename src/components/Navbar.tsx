@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Phone, MessageSquare, Menu, X, Sun, Moon, Sparkles, FolderLock } from "lucide-react";
 import { BUSINESS_INFO } from "../data";
 import Logo from "./Logo";
+import PageLink from "./PageLink";
 
 interface NavbarProps {
   darkMode: boolean;
@@ -26,7 +27,10 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
   const baseNavItems = [
     { label: "Home", page: "home" },
     { label: "Catalogue", page: "catalogue" },
-    { label: "Reviews Feed", page: "reviews" },
+    { label: "Tyre Sizes", page: "sizes" },
+    { label: "Wheel Alignment", page: "alignment" },
+    { label: "Puncture Repair", page: "emergency" },
+    { label: "Reviews", page: "reviews" },
     { label: "Showroom", page: "showroom" },
     { label: "Inventory Manager", page: "admin", isIconic: true }
   ];
@@ -48,23 +52,27 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Logo Brand */}
-          <button
-            onClick={() => { setCurrentPage("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+          <PageLink
+            page="home"
+            onNavigate={setCurrentPage}
+            aria-label="Haider Brothers Traders home"
             className="flex items-center group transition-all transform hover:scale-[1.02] active:scale-95 text-left"
             id="navbar-logo-btn"
           >
             <Logo variant="full" darkMode={darkMode} className="h-10 sm:h-12 w-auto" />
-          </button>
+          </PageLink>
 
           {/* Desktop Navigation Links (Responsive breakpoint updated to lg to prevent overlapping on tablets) */}
           <div className="hidden lg:flex items-center space-x-1 xl:space-x-2">
-            {navItems.map((item) => {
+            {navItems.filter((item) => item.page !== "home").map((item) => {
               const isActive = currentPage === item.page;
               return (
-                <button
+                <PageLink
                   key={item.page}
-                  onClick={() => { setCurrentPage(item.page); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                  className={`px-3 py-2 rounded-lg text-xs xl:text-sm font-medium transition-all relative flex items-center space-x-1 ${
+                  page={item.page}
+                  onNavigate={setCurrentPage}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm whitespace-nowrap font-medium transition-all relative flex items-center space-x-1 ${
                     isActive
                       ? "text-brand-orange font-bold bg-brand-orange/5"
                       : darkMode
@@ -77,7 +85,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
                   {isActive && (
                     <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-brand-orange rounded-full" />
                   )}
-                </button>
+                </PageLink>
               );
             })}
           </div>
@@ -104,7 +112,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
               className="flex items-center space-x-1.5 bg-gradient-to-r from-brand-orange to-red-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md shadow-brand-orange/20 hover:shadow-brand-orange/40 hover:-translate-y-0.5 transition-all"
             >
               <Phone className="w-3.5 h-3.5" />
-              <span>24/7 Helpline</span>
+              <span className="whitespace-nowrap">24/7 Helpline</span>
             </a>
           </div>
 
@@ -116,6 +124,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
                 darkMode ? "bg-white/5 text-amber-400" : "bg-black/5 text-slate-800"
               }`}
               id="theme-toggle-mobile"
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
             >
               {darkMode ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
             </button>
@@ -138,7 +147,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
       {isOpen && (
         <div className="lg:hidden fixed inset-0 top-[60px] z-45 bg-black/60 backdrop-blur-sm">
           <div
-            className={`w-4/5 max-w-sm h-[calc(100vh-60px)] p-6 shadow-2xl flex flex-col justify-between transition-transform duration-300 ${
+            className={`w-4/5 max-w-sm h-[calc(100dvh-60px)] overflow-y-auto p-6 pb-28 shadow-2xl flex flex-col justify-between transition-transform duration-300 ${
               darkMode ? "bg-[#1c1c24] text-white" : "bg-white text-slate-900"
             }`}
           >
@@ -153,13 +162,10 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
                 {navItems.map((item) => {
                   const isActive = currentPage === item.page;
                   return (
-                    <button
+                    <PageLink
                       key={item.page}
-                      onClick={() => {
-                        setCurrentPage(item.page);
-                        setIsOpen(false);
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
+                      page={item.page}
+                      onNavigate={(page) => { setIsOpen(false); setCurrentPage(page); }}
                       className={`px-4 py-3 rounded-xl text-sm font-medium transition-all flex items-center justify-between text-left w-full ${
                         isActive
                           ? "bg-brand-orange/10 text-brand-orange font-bold"
@@ -173,7 +179,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
                         {item.label}
                       </span>
                       {isActive && <span className="w-2 h-2 rounded-full bg-brand-orange" />}
-                    </button>
+                    </PageLink>
                   );
                 })}
               </div>

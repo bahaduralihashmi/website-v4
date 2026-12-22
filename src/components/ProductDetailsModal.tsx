@@ -1,3 +1,4 @@
+import { onTyreImageError, tyreImage } from "../lib/tyreImage";
 import { X, MessageSquare, ShieldCheck, CheckCircle2, Phone, Compass } from "lucide-react";
 import { TireProduct, BUSINESS_INFO } from "../data";
 
@@ -42,7 +43,7 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
           {/* Card Media Section */}
           <div className="relative aspect-square md:h-full overflow-hidden bg-slate-950">
             <img
-              src={tire.image}
+              src={tyreImage(tire.image)} onError={onTyreImageError}
               alt={tire.name}
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"

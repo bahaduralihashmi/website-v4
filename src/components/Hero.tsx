@@ -1,12 +1,14 @@
 import { motion } from "motion/react";
 import { Phone, ArrowRight, Star, Clock, Sparkles, ShieldCheck, MapPin } from "lucide-react";
 import { BUSINESS_INFO, BRANDS } from "../data";
+import PageLink from "./PageLink";
 
 interface HeroProps {
+  onNavigate: (page: string) => void;
   darkMode: boolean;
 }
 
-export default function Hero({ darkMode }: HeroProps) {
+export default function Hero({ darkMode, onNavigate }: HeroProps) {
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -68,7 +70,7 @@ export default function Hero({ darkMode }: HeroProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         <motion.div
           variants={containerVariants}
-          initial="hidden"
+          initial={false}
           animate="visible"
           className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center"
         >
@@ -81,9 +83,9 @@ export default function Hero({ darkMode }: HeroProps) {
 
             <motion.div variants={itemVariants} className="space-y-4">
               <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
-                Premium Tyres <br />
+                Tyre Shop in <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange via-orange-500 to-red-600">
-                  Built For Safety
+                  Faisal Town, Lahore
                 </span>
               </h1>
               <p className={`text-base sm:text-lg max-w-xl ${
@@ -96,13 +98,14 @@ export default function Hero({ darkMode }: HeroProps) {
 
             {/* Quick Actions Buttons */}
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4">
-              <a
-                href="#all-products"
+              <PageLink
+                page="catalogue"
+                onNavigate={onNavigate}
                 className="group flex items-center justify-center space-x-2 bg-gradient-to-br from-brand-orange to-red-600 hover:from-brand-orange-light hover:to-red-500 text-white px-7 py-4 rounded-xl text-base font-semibold shadow-lg shadow-brand-orange/25 hover:shadow-brand-orange/40 hover:-translate-y-0.5 transition-all text-center"
               >
                 <span>View Tyre Catalog</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </a>
+              </PageLink>
 
               <a
                 href={`tel:${BUSINESS_INFO.phoneRaw}`}

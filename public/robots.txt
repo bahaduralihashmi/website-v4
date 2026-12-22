@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://haidertrading.com/sitemap.xml

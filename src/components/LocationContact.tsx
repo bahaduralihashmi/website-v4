@@ -4,9 +4,11 @@ import { BUSINESS_INFO } from "../data";
 
 interface LocationContactProps {
   darkMode: boolean;
+  mainHeading?: boolean;
 }
 
-export default function LocationContact({ darkMode }: LocationContactProps) {
+export default function LocationContact({ darkMode, mainHeading = false }: LocationContactProps) {
+  const Heading = mainHeading ? "h1" : "h2";
   const [lahoreTime, setLahoreTime] = useState("");
   const [inquiryText, setInquiryText] = useState("");
   const [inquirySuccess, setInquirySuccess] = useState(false);
@@ -63,9 +65,9 @@ export default function LocationContact({ darkMode }: LocationContactProps) {
             <MapPin className="w-3.5 h-3.5 animate-bounce" />
             <span>Faisal Town Lahore Office</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight">
-            Stop By Or Get Instant Support
-          </h2>
+          <Heading className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight">
+            {mainHeading ? "Our Tyre Showroom in Faisal Town, Lahore" : "Stop By Or Get Instant Support"}
+          </Heading>
           <p className={`text-sm mt-3 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
             Located at the trade center of Faisal Town block C1, Lahore. Ready to assist you 24/7 with professional tyre fitting, alignment tuning, or roadside emergency fixes.
           </p>

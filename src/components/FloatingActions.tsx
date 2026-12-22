@@ -23,7 +23,7 @@ export default function FloatingActions({ darkMode, selectedTire }: FloatingActi
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-40 hidden sm:flex flex-col space-y-3.5 pointer-events-auto items-end">
+      <div className="fixed bottom-24 right-6 z-40 hidden sm:flex flex-col space-y-3.5 pointer-events-auto items-end">
         <AnimatePresence>
           {selectedTire && (
             <motion.div initial={{ opacity: 0, scale: 0.85, y: 15 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.85, y: 15 }} className={`mr-1 mb-1 p-3.5 rounded-2xl shadow-xl max-w-xs border text-left backdrop-blur-md ${darkMode ? "bg-black/95 border-white/10 text-white" : "bg-white/95 border-slate-200 text-slate-800"}`}>

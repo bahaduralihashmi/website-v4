@@ -28,8 +28,8 @@ export default function Logo({ className = "h-12", variant = "full" }: LogoProps
         <path d="M27 69H73" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
       <div className="hidden sm:block leading-tight">
-        <div className="font-display font-black tracking-tight text-[15px] sm:text-base">HAIDER BROTHERS</div>
-        <div className="text-[9px] sm:text-[10px] font-bold tracking-[0.24em] opacity-60">TRADERS • TYRES & AUTO SERVICE</div>
+        <div className="font-display font-black tracking-tight whitespace-nowrap text-[15px] sm:text-base">HAIDER BROTHERS</div>
+        <div className="text-[9px] sm:text-[10px] font-bold tracking-[0.12em] whitespace-nowrap opacity-60 lg:max-xl:hidden">TRADERS • TYRES & AUTO SERVICE</div>
       </div>
     </div>
   );

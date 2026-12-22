@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
   Sparkles, 
@@ -42,15 +42,45 @@ import ReviewsSection from "./components/ReviewsSection";
 import LocationContact from "./components/LocationContact";
 import FloatingActions from "./components/FloatingActions";
 import VehicleFitmentWidget from "./components/VehicleFitmentWidget";
-import InventoryManager from "./components/InventoryManager";
+import ServicePage from "./components/ServicePages";
+import PageLink from "./components/PageLink";
+import { applySeo, pageFromPath, pathFor } from "./seo";
 import AdminLoginModal from "./components/AdminLoginModal";
 import Promotions from "./components/Promotions";
 import NewsletterSignup from "./components/NewsletterSignup";
 import FAQSection from "./components/FAQSection";
 
-export default function App() {
+// Staff-only screen: kept out of the download that customers get.
+const InventoryManager = lazy(() => import("./components/InventoryManager"));
+
+export default function App({ initialPage }: { initialPage?: string }) {
   const [darkMode, setDarkMode] = useState<boolean>(true);
-  const [currentPage, setCurrentPage] = useState<string>("home");
+  const [currentPage, setPageState] = useState<string>(() => initialPage ?? pageFromPath(window.location.pathname));
+  // The first page is already visible in the HTML, so only later page changes fade in.
+  const navigated = useRef(false);
+  const pageInitial = (from: { opacity: number; y?: number }) => (navigated.current ? from : false);
+
+  const setCurrentPage = (page: string) => {
+    navigated.current = true;
+    if (page !== "admin" && window.location.pathname !== pathFor(page)) {
+      window.history.pushState(null, "", pathFor(page));
+    }
+    setPageState(page);
+  };
+  const goTo = (page: string) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  useEffect(() => applySeo(currentPage), [currentPage]);
+  useEffect(() => {
+    const onPopState = () => {
+      navigated.current = true;
+      setPageState(pageFromPath(window.location.pathname));
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
   const [currentUser, setCurrentUser] = useState<any | null>(null);
   const [showAdminLoginModal, setShowAdminLoginModal] = useState<boolean>(false);
   
@@ -201,7 +231,7 @@ export default function App() {
         darkMode={darkMode} 
         setDarkMode={setDarkMode} 
         currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
+        setCurrentPage={goTo}
         isAuthorizedAdmin={isAuthorizedAdmin}
       />
 
@@ -211,13 +241,13 @@ export default function App() {
         {/* VIEW 1: HOME PAGE PAGE-TAB */}
         {currentPage === "home" && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={pageInitial({ opacity: 0 })}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
           >
             {/* Elegant Display Hero Header */}
-            <Hero darkMode={darkMode} />
+            <Hero darkMode={darkMode} onNavigate={goTo} />
 
             {/* HIGH SEO TEXT SECTION & KEYWORDS */}
             <section className={`py-6 border-y ${darkMode ? "bg-black/10 border-white/5" : "bg-slate-100 border-slate-200"}`}>
@@ -258,16 +288,15 @@ export default function App() {
                     <span className="text-brand-orange font-mono text-xs uppercase font-extrabold tracking-widest">
                       🔥 Top Seller Index
                     </span>
-                    <h3 className="text-2xl sm:text-3xl font-display font-black tracking-tight mt-1">
+                    <h2 className="text-2xl sm:text-3xl font-display font-black tracking-tight mt-1">
                       Lahore's Demanded Tyres
-                    </h3>
+                    </h2>
                   </div>
-                  <button 
-                    onClick={() => { setCurrentPage("catalogue"); setActiveSegment("hot"); }}
+                  <PageLink page="catalogue" onNavigate={(page) => { setActiveSegment("hot"); goTo(page); }}
                     className="text-xs font-bold text-brand-orange hover:underline focus:outline-none mt-2 sm:mt-0"
                   >
                     View All Popular Tyres →
-                  </button>
+                  </PageLink>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -291,9 +320,9 @@ export default function App() {
                     <span className="text-brand-orange font-mono text-xs uppercase font-extrabold">
                       🛡️ Premium Security and Quality Safety
                     </span>
-                    <h3 className="text-3xl font-display font-black tracking-tight mt-2 leading-tight">
+                    <h2 className="text-3xl font-display font-black tracking-tight mt-2 leading-tight">
                       Why Faisal Town Chooses Haider Brothers Traders?
-                    </h3>
+                    </h2>
                     <p className={`text-sm mt-3 leading-relaxed ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
                       Our mission is to guarantee maximum safety rating, high speed response, comfortable suspensions, and durable tyre lifespan for everyday Pakistani passenger sedans and heavy commercial vehicles. We operate 24 hours a day to prevent vehicle emergencies and offer full high-grade premium warranty validation.
                     </p>
@@ -374,7 +403,7 @@ export default function App() {
         {/* VIEW 2: TYRE CATALOGUE PAGE-TAB */}
         {currentPage === "catalogue" && (
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={pageInitial({ opacity: 0, y: 15 })}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             className="pt-24 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
@@ -564,10 +593,15 @@ export default function App() {
           </motion.div>
         )}
 
+        {/* SERVICE AND GUIDE PAGES */}
+        {["sizes", "alignment", "emergency"].includes(currentPage) && (
+          <ServicePage page={currentPage} darkMode={darkMode} onNavigate={goTo} onFilterSize={handleFilterSizeFromWidget} />
+        )}
+
         {/* VIEW 3: LIVE REVIEWS BOARD PAGE-TAB */}
         {currentPage === "reviews" && (
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={pageInitial({ opacity: 0, y: 15 })}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             className="pt-24"
@@ -584,13 +618,13 @@ export default function App() {
         {/* VIEW 4: SHOWROOM LOCATION DETAILS PAGE-TAB */}
         {currentPage === "showroom" && (
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={pageInitial({ opacity: 0, y: 15 })}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             className="pt-24 pb-20"
           >
             {/* Showroom location address layouts */}
-            <LocationContact darkMode={darkMode} />
+            <LocationContact darkMode={darkMode} mainHeading />
 
             {/* FITTING & ALIGNMENT GUIDELINES EXTRA INFO PANEL */}
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -636,7 +670,7 @@ export default function App() {
         {/* VIEW 5: INVENTORY MANAGER DB SEEDING PAGE-TAB */}
         {currentPage === "admin" && (
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={pageInitial({ opacity: 0, y: 15 })}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             className="pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
@@ -661,10 +695,10 @@ export default function App() {
             </div>
 
             {/* Main inventory administration dashboards */}
-            <InventoryManager 
+            <Suspense fallback={<p className="py-10 text-center text-sm">Loading…</p>}><InventoryManager 
               darkMode={darkMode} 
               onRefreshProducts={loadReviews}
-            />
+            /></Suspense>
           </motion.div>
         )}
 
@@ -696,10 +730,13 @@ export default function App() {
                 Navigation
               </h4>
               <div className="flex flex-col space-y-2">
-                <button onClick={() => { setCurrentPage("home"); window.scrollTo({ top: 0 }); }} className="text-left hover:text-brand-orange transition-colors">Showroom Home</button>
-                <button onClick={() => { setCurrentPage("catalogue"); window.scrollTo({ top: 0 }); }} className="text-left hover:text-brand-orange transition-colors">Tyre Catalogue</button>
-                <button onClick={() => { setCurrentPage("reviews"); window.scrollTo({ top: 0 }); }} className="text-left hover:text-brand-orange transition-colors">Customer Feed</button>
-                <button onClick={() => { setCurrentPage("showroom"); window.scrollTo({ top: 0 }); }} className="text-left hover:text-brand-orange transition-colors">Lahore Location</button>
+                <PageLink page="home" onNavigate={goTo} className="text-left hover:text-brand-orange transition-colors">Showroom Home</PageLink>
+                <PageLink page="catalogue" onNavigate={goTo} className="text-left hover:text-brand-orange transition-colors">Tyre Catalogue</PageLink>
+                <PageLink page="sizes" onNavigate={goTo} className="text-left hover:text-brand-orange transition-colors">Tyre Size Guide</PageLink>
+                <PageLink page="alignment" onNavigate={goTo} className="text-left hover:text-brand-orange transition-colors">Wheel Alignment</PageLink>
+                <PageLink page="emergency" onNavigate={goTo} className="text-left hover:text-brand-orange transition-colors">Puncture Repair</PageLink>
+                <PageLink page="reviews" onNavigate={goTo} className="text-left hover:text-brand-orange transition-colors">Customer Feed</PageLink>
+                <PageLink page="showroom" onNavigate={goTo} className="text-left hover:text-brand-orange transition-colors">Lahore Location</PageLink>
                 {isAuthorizedAdmin && (
                   <button onClick={() => { setCurrentPage("admin"); window.scrollTo({ top: 0 }); }} className="text-left hover:text-brand-orange transition-colors flex items-center gap-1">
                     <span>Inventory Manager</span>

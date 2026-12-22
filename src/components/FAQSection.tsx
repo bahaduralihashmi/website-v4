@@ -91,8 +91,7 @@ export default function FAQSection({ darkMode }: FAQSectionProps) {
       className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 pt-12 border-t border-black/5 dark:border-white/5"
     >
       {/* Schema.org Structured Data Injection for high-fidelity Google SEO relevance */}
-      <script type="application/ld+json">
-        {JSON.stringify({
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
           "mainEntity": FAQS.map((faq) => ({
@@ -103,8 +102,7 @@ export default function FAQSection({ darkMode }: FAQSectionProps) {
               "text": faq.answer
             }
           }))
-        })}
-      </script>
+        }) }} />
 
       <div className="text-center max-w-2xl mx-auto mb-8">
         <span className="text-xs font-mono tracking-widest uppercase bg-brand-orange/15 text-brand-orange px-3.5 py-1 rounded-full font-bold inline-flex items-center gap-1.5 shadow-xs">

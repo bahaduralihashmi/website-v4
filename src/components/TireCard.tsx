@@ -1,3 +1,4 @@
+import { onTyreImageError, tyreImage } from "../lib/tyreImage";
 import { motion } from "motion/react";
 import { MessageSquare, Compass, Eye, ShoppingCart } from "lucide-react";
 import { TireProduct, BUSINESS_INFO } from "../data";
@@ -22,7 +23,7 @@ export default function TireCard({ tire, darkMode, onSelect }: TireCardProps) {
     <motion.div layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} whileHover={{ y: -6, transition: { duration: 0.2 } }} transition={{ duration: 0.3 }} className={`relative rounded-3xl overflow-hidden flex flex-col justify-between border transition-all duration-300 group ${darkMode ? "bg-[#1c1c24] border-white/5 hover:border-brand-orange/40 shadow-xl shadow-black/20" : "bg-white border-slate-100/90 hover:border-brand-orange/40 shadow-md shadow-slate-100"}`}>
       <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-transparent via-brand-orange/0 to-transparent group-hover:via-brand-orange/70 transition-all duration-500" />
       <div className="relative aspect-video overflow-hidden bg-slate-900 group">
-        <img src={tire.image} alt={`${tire.brand} ${tire.name} ${tire.size} tyre`} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 brightness-95" referrerPolicy="no-referrer" />
+        <img src={tyreImage(tire.image)} onError={onTyreImageError} alt={`${tire.brand} ${tire.name} ${tire.size} tyre`} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 brightness-95" referrerPolicy="no-referrer" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 pointer-events-none" />
         <div className="absolute top-3 left-3 right-3 flex justify-between items-center gap-2">
           <span className="backdrop-blur-md bg-black/50 text-white border border-white/10 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider truncate">{tire.badge}</span>

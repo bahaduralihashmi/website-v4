@@ -31,7 +31,7 @@ export default function ReviewsSection({ darkMode, reviews, onAddReview }: Revie
           <div className="inline-flex items-center gap-2 bg-brand-orange/10 px-3.5 py-1.5 rounded-full text-brand-orange text-xs font-mono tracking-wider uppercase mb-3">
             <Sparkles className="w-3.5 h-3.5" /> Google Customer Reviews
           </div>
-          <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight">Trusted By Lahore's Car Community</h2>
+          <h1 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight">Customer Reviews of Haider Brothers Traders</h1>
           <p className={`text-sm mt-3 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>See live Google feedback and customer experiences before you visit or order tyres online.</p>
         </div>
 

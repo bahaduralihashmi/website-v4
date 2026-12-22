@@ -1,3 +1,4 @@
+import { onTyreImageError, tyreImage } from "../lib/tyreImage";
 import { useEffect, useMemo, useState } from "react";
 import {
   ShoppingCart,
@@ -389,7 +390,7 @@ export default function EcommerceStore() {
                   <>
                     {cart.map((item) => (
                       <div key={item.id} className="flex gap-3 border rounded-2xl p-3">
-                        {item.image ? <img src={item.image} className="w-20 h-20 rounded-xl object-cover bg-slate-100" alt="" /> : <div className="w-20 h-20 rounded-xl bg-slate-100" />}
+                        {item.image ? <img src={tyreImage(item.image)} onError={onTyreImageError} className="w-20 h-20 rounded-xl object-cover bg-slate-100" alt="" /> : <div className="w-20 h-20 rounded-xl bg-slate-100" />}
                         <div className="flex-1 min-w-0">
                           <p className="font-black text-sm truncate">{item.name}</p>
                           <p className="text-xs text-slate-500">{item.brand} • {item.size}</p>
