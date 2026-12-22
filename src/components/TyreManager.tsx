@@ -50,6 +50,7 @@ export default function TyreManager({ darkMode }: { darkMode: boolean }) {
   const [form, setForm] = useState<Form | null>(null);
   const [editing, setEditing] = useState<TireProduct | null>(null);
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
+  const [allSizes, setAllSizes] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [search, setSearch] = useState("");
@@ -69,10 +70,14 @@ export default function TyreManager({ darkMode }: { darkMode: boolean }) {
   const tests: Record<string, [string, (tyre: TireProduct) => boolean]> = {
     all: ["All", () => true],
     own: ["Added by you", (t) => t.source === "own"],
+    photo: ["Needs real photo", (t) => tyreImage(t.image).startsWith("/images/")],
     price: ["With price", (t) => t.price > 0],
     low: ["Low stock", (t) => t.stock !== undefined && t.stock < 5],
     hidden: ["Hidden", (t) => Boolean(t.hidden) || unfinished(t)],
   };
+  const formName = form ? (form.model.trim().toLowerCase().startsWith(form.brand.trim().toLowerCase()) ? form.model.trim() : `${form.brand.trim()} ${form.model.trim()}`) : "";
+  // Other sizes of the same model, which can share one photo.
+  const siblings = form ? tyres.filter((t) => t.id !== editing?.id && t.name.toLowerCase() === formName.toLowerCase()) : [];
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = tyres.filter((t) => tests[filter][1](t) && words.every((w) => `${t.brand} ${t.name} ${t.size}`.toLowerCase().includes(w)));
 
@@ -142,7 +147,9 @@ export default function TyreManager({ darkMode }: { darkMode: boolean }) {
         price: Math.round(Number(form.price)) || 0, stock: form.stock === "" ? undefined : Math.round(Number(form.stock)),
         description: form.description.trim(),
       }, Boolean(editing?.hidden)));
-      setNotice({ text: `Saved: ${name} ${size}.${editing?.hidden ? " It is still hidden." : " It is on your website now."}` });
+      const shared = photo && allSizes ? siblings : [];
+      for (const tyre of shared) await saveProduct(record({ ...tyre, image }, Boolean(tyre.hidden)));
+      setNotice({ text: `Saved: ${name} ${size}.${shared.length ? ` The photo is also on ${shared.length} other size${shared.length > 1 ? "s" : ""}.` : ""}${editing?.hidden ? " It is still hidden." : " It is on your website now."}` });
       if (another) {
         setPhoto(null);
         setForm({ ...form, size: "", price: "", stock: "", image });
@@ -215,6 +222,12 @@ export default function TyreManager({ darkMode }: { darkMode: boolean }) {
                   <input type="file" accept="image/*" onChange={pickPhoto} className="sr-only" />
                 </label>
               </div>
+              {photo && siblings.length > 0 && (
+                <label className="mt-3 flex min-h-11 items-center gap-3 text-sm font-semibold">
+                  <input type="checkbox" checked={allSizes} onChange={(event) => setAllSizes(event.target.checked)} className="h-5 w-5 shrink-0 accent-brand-orange" />
+                  Use this photo for the other {siblings.length} size{siblings.length > 1 ? "s" : ""} of {formName}
+                </label>
+              )}
             </div>
             {Field("Details", <textarea rows={3} maxLength={1000} value={form.description} onChange={set("description")} placeholder="Anything customers should know" className={input} />, undefined, true)}
           </div>
