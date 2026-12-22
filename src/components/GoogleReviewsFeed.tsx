@@ -50,7 +50,7 @@ export default function GoogleReviewsFeed({ darkMode }: GoogleReviewsFeedProps) 
   if (!configured) return null;
 
   return (
-    <section className={`mb-10 rounded-3xl border p-5 sm:p-7 ${darkMode ? "bg-[#17171d] border-white/10" : "bg-white border-slate-200 shadow-sm"}`}>
+    <section className={`mb-10 rounded-3xl border p-5 sm:p-7 ${darkMode ? "bg-[#262628] border-white/10" : "bg-white border-slate-200 shadow-sm"}`}>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-brand-orange font-bold">
@@ -75,7 +75,7 @@ export default function GoogleReviewsFeed({ darkMode }: GoogleReviewsFeedProps) 
             <div className="font-bold text-sm">{place.name}</div>
             <div className="flex flex-wrap items-center gap-2 mt-1">
               <span className="font-black text-lg text-brand-orange">{place.rating.toFixed(1)}</span>
-              <span className="flex text-amber-500">{[1,2,3,4,5].map(n => <Star key={n} className="w-4 h-4 fill-current" />)}</span>
+              <span className="flex text-brand-orange">{[1,2,3,4,5].map(n => <Star key={n} className="w-4 h-4 fill-current" />)}</span>
               <span className="text-xs opacity-70">{place.userRatingCount.toLocaleString()} Google ratings</span>
             </div>
           </div>
@@ -101,7 +101,7 @@ export default function GoogleReviewsFeed({ darkMode }: GoogleReviewsFeedProps) 
                     <div className="text-[10px] opacity-60">{review.date}</div>
                   </div>
                 </div>
-                <div className="flex shrink-0 text-amber-500">{[1,2,3,4,5].map(n => <Star key={n} className={`w-3.5 h-3.5 ${n <= Math.round(review.rating) ? "fill-current" : ""}`} />)}</div>
+                <div className="flex shrink-0 text-brand-orange">{[1,2,3,4,5].map(n => <Star key={n} className={`w-3.5 h-3.5 ${n <= Math.round(review.rating) ? "fill-current" : ""}`} />)}</div>
               </div>
               <p className={`text-xs sm:text-sm leading-relaxed mt-3 ${darkMode ? "text-slate-300" : "text-slate-600"}`}>{review.text}</p>
               {review.googleMapsUri && <a href={review.googleMapsUri} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-3 text-[10px] font-bold text-brand-orange hover:underline">View on Google <ExternalLink className="w-3 h-3" /></a>}

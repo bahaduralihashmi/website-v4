@@ -29,7 +29,7 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
     <section
       id="home"
       className={`relative min-h-screen pt-28 pb-16 flex flex-col justify-center overflow-hidden transition-colors duration-300 ${
-        darkMode ? "bg-brand-dark text-white" : "bg-slate-50 text-slate-900"
+        darkMode ? "bg-brand-dark text-white" : "bg-white text-slate-900"
       }`}
     >
       {/* Dynamic Background Playing Tire Video */}
@@ -50,7 +50,7 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
           className={`absolute inset-0 transition-opacity duration-500 bg-gradient-to-r ${
             darkMode 
               ? "from-brand-dark via-brand-dark/85 to-transparent" 
-              : "from-slate-100 via-slate-100/75 to-transparent"
+              : "from-white via-white/75 to-transparent"
           }`}
         />
         {/* Vertical Transition Mask to Blend into the next sections flawlessly */}
@@ -58,14 +58,14 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
           className={`absolute inset-0 transition-opacity duration-500 bg-gradient-to-t ${
             darkMode 
               ? "from-brand-dark via-transparent to-transparent" 
-              : "from-slate-50 via-transparent to-transparent"
+              : "from-white via-transparent to-transparent"
           }`}
         />
       </div>
 
       {/* Decorative Orbs with glassmersion */}
-      <div className="absolute top-1/4 right-0 w-80 h-80 rounded-full bg-gradient-to-br from-brand-orange/30 to-rose-600/10 blur-[100px] pointer-events-none animate-pulse-slow"></div>
-      <div className="absolute bottom-1/4 -left-20 w-96 h-96 rounded-full bg-gradient-to-br from-blue-600/10 to-brand-orange/10 blur-[120px] pointer-events-none"></div>
+      <div className="absolute top-1/4 right-0 w-80 h-80 rounded-full bg-gradient-to-br from-brand-orange/30 to-red-600/10 blur-[100px] pointer-events-none animate-pulse-slow"></div>
+      <div className="absolute bottom-1/4 -left-20 w-96 h-96 rounded-full bg-gradient-to-br from-white0/10 to-brand-orange/10 blur-[120px] pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         <motion.div
@@ -84,7 +84,7 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
             <motion.div variants={itemVariants} className="space-y-4">
               <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
                 Tyre Shop in <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange via-orange-500 to-red-600">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange via-red-500 to-red-600">
                   Faisal Town, Lahore
                 </span>
               </h1>
@@ -164,13 +164,13 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
               {/* Profile group miniature */}
               <div className="flex items-center space-x-2.5 mt-4 pt-4 border-t border-black/5 dark:border-white/5">
                 <div className="flex items-center -space-x-2 overflow-hidden">
-                  <div className="w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#1c1c24] bg-gradient-to-br from-emerald-500 to-teal-600 text-[10px] text-white flex items-center justify-center font-bold uppercase shadow-sm">
+                  <div className="w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#2b2b2e] bg-gradient-to-br from-white0 to-slate-700 text-[10px] text-white flex items-center justify-center font-bold uppercase shadow-sm">
                     GM
                   </div>
-                  <div className="w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#1c1c24] bg-gradient-to-br from-blue-500 to-indigo-600 text-[10px] text-white flex items-center justify-center font-bold uppercase shadow-sm">
+                  <div className="w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#2b2b2e] bg-gradient-to-br from-white0 to-slate-700 text-[10px] text-white flex items-center justify-center font-bold uppercase shadow-sm">
                     MB
                   </div>
-                  <div className="w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#1c1c24] bg-gradient-to-br from-purple-500 to-fuchsia-600 text-[10px] text-white flex items-center justify-center font-bold uppercase shadow-sm">
+                  <div className="w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#2b2b2e] bg-gradient-to-br from-white0 to-slate-700 text-[10px] text-white flex items-center justify-center font-bold uppercase shadow-sm">
                     MR
                   </div>
                 </div>
@@ -188,7 +188,7 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
                 darkMode ? "glassmorphism" : "glassmorphism-light shadow-md"
               }`}
             >
-              <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-brand-orange flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-xl bg-red-500/10 text-brand-orange flex items-center justify-center mb-4">
                 <Clock className="w-5 h-5" />
               </div>
               <h4 className="font-display font-bold text-lg">Always Open</h4>
@@ -245,10 +245,10 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
           <div className="relative w-full overflow-hidden whitespace-nowrap py-4">
             {/* Smooth mask on edges */}
             <div className={`absolute top-0 left-0 w-20 h-full z-10 pointer-events-none bg-gradient-to-r ${
-              darkMode ? "from-brand-dark to-transparent" : "from-slate-50 to-transparent"
+              darkMode ? "from-brand-dark to-transparent" : "from-white to-transparent"
             }`}></div>
             <div className={`absolute top-0 right-0 w-20 h-full z-10 pointer-events-none bg-gradient-to-l ${
-              darkMode ? "from-brand-dark to-transparent" : "from-slate-50 to-transparent"
+              darkMode ? "from-brand-dark to-transparent" : "from-white to-transparent"
             }`}></div>
 
             {/* Marquee scroll loop */}

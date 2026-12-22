@@ -63,7 +63,7 @@ export default function VehicleFitmentWidget({ darkMode, onFilterSize }: Vehicle
 
   return (
     <div className={`p-6 sm:p-8 rounded-3xl border transition-all duration-300 hover:scale-[1.005] hover:border-brand-orange/30 ${
-      darkMode ? "glassmorphism box-glow hover:shadow-[0_0_25px_rgba(255,85,0,0.25)]" : "glassmorphism-light shadow-xl hover:shadow-2xl"
+      darkMode ? "glassmorphism box-glow hover:shadow-[0_0_25px_rgba(215,25,32,0.25)]" : "glassmorphism-light shadow-xl hover:shadow-2xl"
     }`}>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
@@ -110,7 +110,7 @@ export default function VehicleFitmentWidget({ darkMode, onFilterSize }: Vehicle
             {/* Auto-suggest results */}
             {filteredSearchFitments.length > 0 && (
               <div className={`absolute left-0 right-0 mt-1.5 rounded-xl border p-2 z-10 shadow-2xl ${
-                darkMode ? "bg-[#1c1c24] border-white/10" : "bg-white border-slate-200"
+                darkMode ? "bg-[#2b2b2e] border-white/10" : "bg-white border-slate-200"
               }`}>
                 {filteredSearchFitments.map((fit, idx) => (
                   <button

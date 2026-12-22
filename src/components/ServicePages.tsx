@@ -13,7 +13,7 @@ interface ServicePageProps {
 
 export default function ServicePage({ page, darkMode, onNavigate, onFilterSize }: ServicePageProps) {
   const muted = darkMode ? "text-slate-300" : "text-slate-600";
-  const card = darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200";
+  const card = darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200";
   const link = "text-brand-orange font-semibold underline underline-offset-2";
 
   const Section = ({ title, children }: { title: string; children: ReactNode }) => (

@@ -474,7 +474,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
         <form
           onSubmit={handleAuthSubmit}
           className={`p-6 rounded-3xl border ${
-            darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200 shadow-sm"
+            darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200 shadow-sm"
           }`}
           id="admin-login-form"
         >
@@ -549,7 +549,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
       {/* KPI stats display */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className={`p-5 rounded-2xl border flex items-center space-x-4 transition-all ${
-          darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200/60 shadow-xs"
+          darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/60 shadow-xs"
         }`}>
           <div className="p-3 bg-brand-orange/10 rounded-xl text-brand-orange font-bold text-lg">
             <Database className="w-5 h-5" />
@@ -565,7 +565,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
         </div>
 
         <div className={`p-5 rounded-2xl border flex items-center space-x-4 transition-all ${
-          darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200/60 shadow-xs"
+          darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/60 shadow-xs"
         }`}>
           <div className="p-3 bg-green-500/10 rounded-xl text-green-500 font-bold text-lg">
             <Tag className="w-5 h-5" />
@@ -581,7 +581,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
         </div>
 
         <div className={`p-5 rounded-2xl border flex items-center space-x-4 transition-all ${
-          darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200/60 shadow-xs"
+          darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/60 shadow-xs"
         }`}>
           <div className="p-3 bg-indigo-500/10 rounded-xl text-indigo-500 font-bold text-lg">
             <AlertTriangle className="w-5 h-5" />
@@ -601,7 +601,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Module A: Bulk Adjustments */}
         <div className={`p-5 rounded-3xl border flex flex-col justify-between ${
-          darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200 shadow-sm"
+          darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200 shadow-sm"
         }`}>
           <div>
             <h4 className="font-display font-bold text-sm tracking-tight flex items-center space-x-1">
@@ -654,7 +654,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
 
         {/* Module B: JSON Data Portability (Export & Import) */}
         <div className={`p-5 rounded-3xl border flex flex-col justify-between ${
-          darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200 shadow-sm"
+          darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200 shadow-sm"
         }`}>
           <div>
             <h4 className="font-display font-bold text-sm tracking-tight flex items-center space-x-1">
@@ -1127,7 +1127,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
         <div className="space-y-6">
           {/* Analytics KPI grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <div className={`p-4 rounded-2xl border ${darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200/80 shadow-xs"}`}>
+            <div className={`p-4 rounded-2xl border ${darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/80 shadow-xs"}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Total Page Views</span>
                 <Eye className="w-4 h-4 text-brand-orange" />
@@ -1136,7 +1136,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
               <p className="text-[10px] text-slate-400 mt-1">Cumulative page navigation hits logged</p>
             </div>
 
-            <div className={`p-4 rounded-2xl border ${darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200/80 shadow-xs"}`}>
+            <div className={`p-4 rounded-2xl border ${darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/80 shadow-xs"}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Unique Visitors</span>
                 <Users className="w-4 h-4 text-emerald-500" />
@@ -1147,7 +1147,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
               <p className="text-[10px] text-slate-400 mt-1">Total singular client cookie sessions</p>
             </div>
 
-            <div className={`p-4 rounded-2xl border ${darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200/80 shadow-xs"}`}>
+            <div className={`p-4 rounded-2xl border ${darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/80 shadow-xs"}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Primary Live Hub</span>
                 <Globe className="w-4 h-4 text-indigo-500" />
@@ -1163,7 +1163,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
               <p className="text-[10px] text-slate-400 mt-1">Section driving maximum user count</p>
             </div>
 
-            <div className={`p-4 rounded-2xl border ${darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-200/80 shadow-xs"}`}>
+            <div className={`p-4 rounded-2xl border ${darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/80 shadow-xs"}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono uppercase text-slate-400 font-bold">Dominant OS Client</span>
                 <Monitor className="w-4 h-4 text-purple-500" />

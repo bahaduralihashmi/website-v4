@@ -292,7 +292,7 @@ export default function EcommerceStore() {
                 </div>
 
                 {success.paymentMethod === "bank" && (
-                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
                     <div className="flex items-center gap-2 font-black"><Building2 className="w-5 h-5 text-brand-orange" /> MCB Bank Transfer</div>
                     <div className="mt-3 rounded-xl bg-white border p-4 space-y-3">
                       <div><p className="text-xs text-slate-500">Bank</p><p className="font-black">{MCB_BANK}</p></div>
@@ -339,7 +339,7 @@ export default function EcommerceStore() {
                     </button>
 
                     {paymentMethod === "bank" && (
-                      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-4">
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-4">
                         <div>
                           <p className="font-black">MCB payment details</p>
                           <p className="text-sm mt-2">Bank: <strong>{MCB_BANK}</strong></p>
@@ -364,8 +364,8 @@ export default function EcommerceStore() {
                     </button>
 
                     {paymentMethod === "card" && (
-                      <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4">
-                        <div className="flex gap-2 items-start"><ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" /><div><p className="font-black">Secure card payment</p><p className="text-xs text-slate-600 mt-1">HBT will never store your card number, CVV, expiry date or OTP. The actual MCB eGate merchant integration must be activated before card payments can be accepted.</p></div></div>
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                        <div className="flex gap-2 items-start"><ShieldCheck className="w-5 h-5 text-slate-600 shrink-0" /><div><p className="font-black">Secure card payment</p><p className="text-xs text-slate-600 mt-1">HBT will never store your card number, CVV, expiry date or OTP. The actual MCB eGate merchant integration must be activated before card payments can be accepted.</p></div></div>
                       </div>
                     )}
                   </div>

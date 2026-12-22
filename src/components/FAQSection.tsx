@@ -168,7 +168,7 @@ export default function FAQSection({ darkMode }: FAQSectionProps) {
                 className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
                   isOpen
                     ? darkMode
-                      ? "bg-[#1c1c24] border-brand-orange/40"
+                      ? "bg-[#2b2b2e] border-brand-orange/40"
                       : "bg-white border-brand-orange shadow-md"
                     : darkMode
                     ? "bg-black/25 border-white/5 hover:border-white/10"

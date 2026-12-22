@@ -54,7 +54,7 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
       ],
       duration: "Valid until July 31, 2026",
       actionText: "Claim Bundle on WhatsApp",
-      gradient: "from-blue-600 via-indigo-900 to-[#0e1017]",
+      gradient: "from-[#2b2b2e] via-[#48484c] to-[#a91218]",
       icon: Gift,
     },
     {
@@ -75,7 +75,7 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
       ],
       duration: "Limited stock quota",
       actionText: "Check Size Compatibility",
-      gradient: "from-brand-orange via-amber-850 to-[#120703]",
+      gradient: "from-[#2b2b2e] via-[#48484c] to-[#a91218]",
       icon: Percent,
     },
     {
@@ -96,7 +96,7 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
       ],
       duration: "Hurry! Active this week only",
       actionText: "Secure Cash Voucher",
-      gradient: "from-emerald-600 via-teal-950 to-[#0c1613]",
+      gradient: "from-[#2b2b2e] via-[#48484c] to-[#a91218]",
       icon: Sparkles,
     },
     {
@@ -117,7 +117,7 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
       ],
       duration: "Offer valid on cash payments",
       actionText: "Inquire stock levels",
-      gradient: "from-red-600 via-rose-900 to-[#1e0a0f]",
+      gradient: "from-[#2b2b2e] via-[#48484c] to-[#a91218]",
       icon: ShieldCheck,
     }
   ];
@@ -144,11 +144,11 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
   const getBadgeStyles = (type: string) => {
     switch (type) {
       case "discount":
-        return "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+        return "bg-white/15 text-brand-orange border border-white/30";
       case "bundle":
-        return "bg-blue-500/15 text-blue-400 border border-blue-500/30";
+        return "bg-white/15 text-white border border-white/30";
       case "exclusive":
-        return "bg-purple-500/15 text-purple-400 border border-purple-500/30";
+        return "bg-white/15 text-white border border-white/30";
       default:
         return "bg-red-500/15 text-red-400 border border-red-500/30";
     }
@@ -179,7 +179,7 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
 
       {/* Main Carousel Frame */}
       <div 
-        className={`relative rounded-3xl overflow-hidden border ${
+        className={`dark relative rounded-3xl overflow-hidden border ${
           darkMode ? "border-white/10 bg-black/40 shadow-2xl" : "border-slate-200 bg-white shadow-xl"
         }`}
         id="promotions-carousel-stage"

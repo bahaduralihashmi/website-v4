@@ -54,7 +54,7 @@ import FAQSection from "./components/FAQSection";
 const InventoryManager = lazy(() => import("./components/InventoryManager"));
 
 export default function App({ initialPage }: { initialPage?: string }) {
-  const [darkMode, setDarkMode] = useState<boolean>(true);
+  const [darkMode, setDarkMode] = useState<boolean>(false);
   const [currentPage, setPageState] = useState<string>(() => initialPage ?? pageFromPath(window.location.pathname));
   // The first page is already visible in the HTML, so only later page changes fade in.
   const navigated = useRef(false);
@@ -216,7 +216,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
 
   return (
     <div className={`min-h-screen font-sans antialiased transition-colors duration-300 ${
-      darkMode ? "bg-brand-dark text-white" : "bg-slate-50 text-slate-900"
+      darkMode ? "dark bg-brand-dark text-white" : "bg-white text-slate-900"
     }`}>
       
       {/* 24/7 Top Alert Ribbon with High Visibility SEO keyword highlights */}
@@ -350,7 +350,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
                   </div>
 
                   <div className={`p-6 sm:p-8 rounded-3xl border ${
-                    darkMode ? "bg-[#1c1c24] border-white/5 shadow-2xl" : "bg-white border-slate-200/80 shadow-md"
+                    darkMode ? "bg-[#2b2b2e] border-white/5 shadow-2xl" : "bg-white border-slate-200/80 shadow-md"
                   }`}>
                     <h3 className="font-display font-black text-xl text-brand-orange mb-5">What we do</h3>
                     <ul className="space-y-3 text-sm">
@@ -614,7 +614,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
             {/* FITTING & ALIGNMENT GUIDELINES EXTRA INFO PANEL */}
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className={`p-6 sm:p-8 rounded-3xl border ${
-                darkMode ? "bg-[#1c1c24] border-white/5" : "bg-slate-100 border-slate-200"
+                darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-slate-100 border-slate-200"
               }`}>
                 <h3 className="font-display font-black text-l text-brand-orange mb-4">
                   🧭 ROAD EMERGENCIES IN LAHORE
@@ -633,7 +633,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
               </div>
 
               <div className={`p-6 sm:p-8 rounded-3xl border ${
-                darkMode ? "bg-[#1c1c24] border-white/5" : "bg-slate-100 border-slate-200"
+                darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-slate-100 border-slate-200"
               }`}>
                 <h3 className="font-display font-black text-l text-brand-orange mb-4">
                   🛠️ ALIGNMENT & COMPUTERIZED STEERING ADJUSTMENTS
@@ -691,7 +691,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
 
       {/* COMPREHENSIVE HIGH SEO FOOTER ROW SUMMARY SECTION */}
       <footer className={`pt-16 pb-12 relative overflow-hidden transition-colors duration-300 border-t ${
-        darkMode ? "bg-brand-dark border-white/5 text-slate-400" : "bg-[#f1f3f6] border-slate-200 text-slate-600"
+        darkMode ? "bg-brand-dark border-white/5 text-slate-400" : "bg-[#f0f0f0] border-slate-200 text-slate-600"
       }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-xs">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">

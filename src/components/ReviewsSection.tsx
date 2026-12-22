@@ -41,13 +41,13 @@ export default function ReviewsSection({ darkMode, reviews, onAddReview }: Revie
           <div className="lg:col-span-7 space-y-4">
             <h3 className="text-xl font-display font-black">Customer feedback saved in our website database</h3>
             {reviews.map((review, rIdx) => (
-              <article key={`${review.name}-${rIdx}`} className={`p-5 sm:p-6 rounded-2xl border ${darkMode ? "bg-[#1c1c24] border-white/5" : "bg-slate-50 border-slate-100 shadow-sm"}`}>
+              <article key={`${review.name}-${rIdx}`} className={`p-5 sm:p-6 rounded-2xl border ${darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-slate-50 border-slate-100 shadow-sm"}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-brand-orange/10 text-brand-orange text-sm font-bold flex items-center justify-center shrink-0">{review.initials}</div>
                     <div className="min-w-0"><h4 className="font-bold text-sm truncate">{review.name}</h4><span className="text-[10px] opacity-60">{review.date}</span></div>
                   </div>
-                  <div className="flex text-amber-500 shrink-0">{[1,2,3,4,5].map(n => <Star key={n} className={`w-3.5 h-3.5 ${n <= Math.round(review.rating) ? "fill-current" : ""}`} />)}</div>
+                  <div className="flex text-brand-orange shrink-0">{[1,2,3,4,5].map(n => <Star key={n} className={`w-3.5 h-3.5 ${n <= Math.round(review.rating) ? "fill-current" : ""}`} />)}</div>
                 </div>
                 <p className={`text-xs sm:text-sm mt-4 leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-600"}`}>&quot;{review.text}&quot;</p>
               </article>
@@ -62,7 +62,7 @@ export default function ReviewsSection({ darkMode, reviews, onAddReview }: Revie
               <form onSubmit={handleSubmit} className="space-y-4 mt-6">
                 <div>
                   <label className="text-xs font-semibold uppercase font-mono block mb-1">Your Rating</label>
-                  <div className="flex gap-1">{[1,2,3,4,5].map(rating => <button key={rating} type="button" onClick={() => setNewReview({ ...newReview, rating })} onMouseEnter={() => setHoverRating(rating)} onMouseLeave={() => setHoverRating(null)} className="p-1"><Star className={`w-6 h-6 ${rating <= (hoverRating ?? newReview.rating) ? "text-amber-500 fill-current" : "text-slate-400"}`} /></button>)}</div>
+                  <div className="flex gap-1">{[1,2,3,4,5].map(rating => <button key={rating} type="button" onClick={() => setNewReview({ ...newReview, rating })} onMouseEnter={() => setHoverRating(rating)} onMouseLeave={() => setHoverRating(null)} className="p-1"><Star className={`w-6 h-6 ${rating <= (hoverRating ?? newReview.rating) ? "text-brand-orange fill-current" : "text-slate-400"}`} /></button>)}</div>
                 </div>
                 <input required type="text" placeholder="Full name" value={newReview.name} onChange={e => setNewReview({ ...newReview, name: e.target.value })} className={`w-full p-3 rounded-xl text-sm border focus:ring-2 focus:ring-brand-orange focus:outline-none ${darkMode ? "bg-black/40 border-white/10 text-white" : "bg-white border-slate-200 text-slate-900"}`} />
                 <textarea required rows={4} placeholder="Tell us about your tyre purchase or service..." value={newReview.text} onChange={e => setNewReview({ ...newReview, text: e.target.value })} className={`w-full p-3 rounded-xl text-sm border focus:ring-2 focus:ring-brand-orange focus:outline-none resize-y ${darkMode ? "bg-black/40 border-white/10 text-white" : "bg-white border-slate-200 text-slate-900"}`} />

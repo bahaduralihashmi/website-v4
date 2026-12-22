@@ -41,7 +41,7 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess, darkMode }
     <div className="fixed inset-0 z-55 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
       <div 
         className={`w-full max-w-md p-6 sm:p-8 rounded-3xl border shadow-2xl relative transition-colors duration-300 ${
-          darkMode ? "bg-[#1c1c24] border-white/10 text-white" : "bg-white border-slate-200 text-slate-900"
+          darkMode ? "bg-[#2b2b2e] border-white/10 text-white" : "bg-white border-slate-200 text-slate-900"
         }`}
       >
         <button

@@ -115,7 +115,7 @@ export default function LocationContact({ darkMode, mainHeading = false }: Locat
                 }`}
                 id="contact-phone-link"
               >
-                <div className="w-10 h-10 rounded-xl bg-orange-600/10 text-brand-orange flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-red-600/10 text-brand-orange flex items-center justify-center shrink-0">
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
@@ -197,7 +197,7 @@ export default function LocationContact({ darkMode, mainHeading = false }: Locat
           {/* Right Column: Google Maps Location Interactive Container (lg:col-span-7) */}
           <div className={`lg:col-span-7 flex flex-col justify-between rounded-3xl overflow-hidden border shadow-xl min-h-[400px] transition-all duration-300 hover:scale-[1.005] ${
             darkMode 
-              ? "bg-[#111115] border-white/5 hover:border-brand-orange/30 hover:shadow-[0_0_25px_rgba(255,85,0,0.2)]" 
+              ? "bg-[#262628] border-white/5 hover:border-brand-orange/30 hover:shadow-[0_0_25px_rgba(215,25,32,0.2)]" 
               : "bg-white border-slate-200/60 hover:border-brand-orange/30 hover:shadow-2xl"
           }`}>
             {/* Maps Iframe */}
@@ -217,7 +217,7 @@ export default function LocationContact({ darkMode, mainHeading = false }: Locat
             
             {/* Map footer directions link */}
             <div className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t ${
-              darkMode ? "bg-[#1c1c24] border-white/5" : "bg-white border-slate-100"
+              darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-100"
             }`}>
               <div>
                 <h4 className="font-display font-bold text-sm">Faisal Town C-1 Roadway</h4>

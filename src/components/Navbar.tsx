@@ -44,7 +44,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
       className={`sticky top-0 left-0 w-full z-50 transition-all duration-300 ${
         scrolled || currentPage !== "home"
           ? darkMode
-            ? "bg-[#121214]/95 backdrop-blur-md border-b border-white/10 py-3 shadow-lg shadow-black/20"
+            ? "bg-[#1f1f21]/95 backdrop-blur-md border-b border-white/10 py-3 shadow-lg shadow-black/20"
             : "bg-white/95 backdrop-blur-md border-b border-black/5 py-3 shadow-sm"
           : "bg-transparent py-5"
       }`}
@@ -97,7 +97,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
               onClick={() => setDarkMode(!darkMode)}
               className={`p-2 rounded-xl transition-all ${
                 darkMode
-                  ? "bg-white/5 hover:bg-white/10 text-amber-400"
+                  ? "bg-white/5 hover:bg-white/10 text-brand-orange"
                   : "bg-black/5 hover:bg-black/10 text-slate-800"
               }`}
               title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
@@ -121,7 +121,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
             <button
               onClick={() => setDarkMode(!darkMode)}
               className={`p-1.5 rounded-lg transition-all ${
-                darkMode ? "bg-white/5 text-amber-400" : "bg-black/5 text-slate-800"
+                darkMode ? "bg-white/5 text-brand-orange" : "bg-black/5 text-slate-800"
               }`}
               id="theme-toggle-mobile"
               aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
@@ -148,7 +148,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
         <div className="lg:hidden fixed inset-0 top-[60px] z-45 bg-black/60 backdrop-blur-sm">
           <div
             className={`w-4/5 max-w-sm h-[calc(100dvh-60px)] overflow-y-auto p-6 pb-28 shadow-2xl flex flex-col justify-between transition-transform duration-300 ${
-              darkMode ? "bg-[#1c1c24] text-white" : "bg-white text-slate-900"
+              darkMode ? "bg-[#2b2b2e] text-white" : "bg-white text-slate-900"
             }`}
           >
             <div className="space-y-4">

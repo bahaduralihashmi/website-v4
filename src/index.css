@@ -1,27 +1,54 @@
 @import "tailwindcss";
 
+/* Follow the site's own light/dark button, not the phone or computer setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-brand-orange: #ff5500;
-  --color-brand-dark: #121214;
-  --color-brand-card: #1c1c24;
+  /* Brand palette: white, gray and the red of the HBT logo.
+     "brand-orange" is the old class name; its colour is red. */
+  --color-brand-orange: #d71920;
+  --color-brand-orange-dark: #a91218;
+  --color-brand-orange-light: #ff5a60;
+  --color-brand-dark: #1f1f21;
+  --color-brand-card: #2b2b2e;
+  --color-slate-50: #f7f7f7;
+  --color-slate-100: #f0f0f0;
+  --color-slate-200: #e2e2e2;
+  --color-slate-300: #cfcfcf;
+  --color-slate-400: #6f6f6f;
+  --color-slate-500: #636363;
+  --color-slate-600: #525252;
+  --color-slate-700: #404040;
+  --color-slate-800: #2b2b2b;
+  --color-slate-850: #242424;
+  --color-slate-900: #1f1f1f;
+  --color-slate-950: #141414;
 }
+
+.dark {
+  --color-slate-400: #b0b0b0;
+  --color-slate-500: #a0a0a0;
+}
+/* Brighter red so small text stays readable on dark gray. */
+.dark .text-brand-orange { color: #ff6b70; }
+
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { font-family: var(--font-sans); margin: 0; min-width: 320px; overflow-x: hidden; }
 button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 button, a { touch-action: manipulation; }
 img, svg, video { max-width: 100%; }
-.text-glow { text-shadow: 0 0 10px rgba(255, 85, 0, 0.4); }
-.box-glow { box-shadow: 0 0 20px rgba(255, 85, 0, 0.15); }
-.glassmorphism { background: rgba(28, 28, 36, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.06); }
+.text-glow { text-shadow: 0 0 10px rgba(215, 25, 32, 0.4); }
+.box-glow { box-shadow: 0 0 20px rgba(215, 25, 32, 0.15); }
+.glassmorphism { background: rgba(43, 43, 46, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.06); }
 .glassmorphism-light { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(0, 0, 0, 0.05); }
 ::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: #121214; }
-::-webkit-scrollbar-thumb { background: #2a2a35; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #ff5500; }
+::-webkit-scrollbar-track { background: #f0f0f0; }
+::-webkit-scrollbar-thumb { background: #a3a3a3; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #d71920; }
 
 @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 .animate-marquee-scroll { display: flex; width: max-content; animation: marquee 40s linear infinite; }

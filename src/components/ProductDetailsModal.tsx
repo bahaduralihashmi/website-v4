@@ -24,7 +24,7 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
       {/* Container Card */}
       <div
         className={`relative w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl transition-all border duration-300 ${
-          darkMode ? "bg-[#1c1c24] border-white/10 text-white" : "bg-white border-slate-200 text-slate-900"
+          darkMode ? "bg-[#2b2b2e] border-white/10 text-white" : "bg-white border-slate-200 text-slate-900"
         }`}
       >
         {/* Close Button */}
