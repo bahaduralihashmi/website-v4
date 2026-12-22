@@ -37,7 +37,8 @@
 
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { font-family: var(--font-sans); margin: 0; min-width: 320px; overflow-x: hidden; }
+body { font-family: var(--font-sans); margin: 0; overflow-x: hidden; }
+#root, #root > div { overflow-x: clip; } /* nothing may push the page sideways; keeps the sticky menu working */
 button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 button, a { touch-action: manipulation; }
 img, svg, video { max-width: 100%; }
@@ -45,10 +46,12 @@ img, svg, video { max-width: 100%; }
 .box-glow { box-shadow: 0 0 20px rgba(215, 25, 32, 0.15); }
 .glassmorphism { background: rgba(43, 43, 46, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.06); }
 .glassmorphism-light { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(0, 0, 0, 0.05); }
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: #f0f0f0; }
-::-webkit-scrollbar-thumb { background: #a3a3a3; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #d71920; }
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #f0f0f0; }
+  ::-webkit-scrollbar-thumb { background: #a3a3a3; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #d71920; }
+}
 
 @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 .animate-marquee-scroll { display: flex; width: max-content; animation: marquee 40s linear infinite; }

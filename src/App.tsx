@@ -205,8 +205,8 @@ export default function App({ initialPage }: { initialPage?: string }) {
     }`}>
       
       {/* 24/7 Top Alert Ribbon with High Visibility SEO keyword highlights */}
-      <div className="bg-gradient-to-r from-brand-orange to-red-600 text-white text-center py-2 px-4 text-xs font-mono font-bold uppercase tracking-widest flex items-center justify-center space-x-2 relative z-50">
-        <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+      <div className="bg-gradient-to-r from-brand-orange to-red-600 text-white text-center py-2 px-2 sm:px-4 text-xs font-mono font-bold uppercase tracking-normal sm:tracking-widest flex items-center justify-center space-x-2 relative z-50 overflow-hidden">
+        <span className="hidden sm:block w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
         <span className="hidden sm:inline">24/7 EMERGENCY TYRE PUNCTURE BREAKDOWN REPAIR ROAD ASSISTANCE IN LAHORE: </span>
         <span className="sm:hidden">24/7 tyre help: </span>
         <a href={`tel:${BUSINESS_INFO.phoneRaw}`} className="whitespace-nowrap underline hover:opacity-85 ml-1 font-sans font-extrabold text-xs tracking-normal">
