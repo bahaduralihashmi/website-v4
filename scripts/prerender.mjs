@@ -41,6 +41,7 @@ for (const [key, page] of Object.entries(PAGES)) {
   const head = `<title>${esc(page.title)}</title>
     <meta name="description" content="${esc(page.description)}" />
     <link rel="canonical" href="${url}" />
+    <meta name="site-url" content="${site}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Haider Brothers Traders" />
     <meta property="og:locale" content="en_PK" />
@@ -59,6 +60,12 @@ for (const [key, page] of Object.entries(PAGES)) {
   if (!html.includes(url) || !html.includes(body)) throw new Error(`Template markers missing for ${page.path}`);
   writeFileSync(`dist/${page.path === '/' ? 'index' : page.path.slice(1)}.html`, html);
 }
+
+// Shell for tyres the owner adds in the admin page: vercel.json sends unknown /tyres/... addresses here,
+// and the app fills in the tyre, its title and its canonical link (or "noindex" if there is no such tyre).
+writeFileSync('dist/tyre-live.html', template.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, `<title>Tyres in Lahore | Haider Brothers Traders</title>
+    <meta name="description" content="Tyres in Faisal Town, Lahore. Get today's price and stock on WhatsApp." />
+    <meta name="site-url" content="${site}" />`));
 
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">

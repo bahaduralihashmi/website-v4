@@ -24,12 +24,10 @@ import {
   FolderLock
 } from "lucide-react";
 
-import { BUSINESS_INFO, BRANDS, REVIEWS, TireProduct } from "./data";
+import { BUSINESS_INFO, REVIEWS, TireProduct } from "./data";
 import { 
-  getTireProducts, 
   getReviews, 
-  addReview, 
-  SEED_TYRE_PRODUCTS 
+  addReview
 } from "./lib/tireService";
 import { checkAuthState, isAdminEmail, logVisitorInfo, onProductsSnapshot } from "./lib/firebaseService";
 
@@ -45,7 +43,7 @@ import VehicleFitmentWidget from "./components/VehicleFitmentWidget";
 import ServicePage from "./components/ServicePages";
 import TyrePages, { TyreLinks } from "./components/TyrePages";
 import PageLink from "./components/PageLink";
-import { CATALOGUE, withCatalogue } from "./catalogue";
+import { CATALOGUE, mergeCatalogue } from "./catalogue";
 import { applySeo, pageFromPath, pathFor } from "./seo";
 import AdminLoginModal from "./components/AdminLoginModal";
 import Promotions from "./components/Promotions";
@@ -74,7 +72,6 @@ export default function App({ initialPage }: { initialPage?: string }) {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  useEffect(() => applySeo(currentPage), [currentPage]);
   useEffect(() => {
     const onPopState = () => {
       navigated.current = true;
@@ -113,6 +110,8 @@ export default function App({ initialPage }: { initialPage?: string }) {
   const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
+  useEffect(() => applySeo(currentPage, products, !loading), [currentPage, products, loading]);
+
   // Dynamic state selectors
   const [activeSegment, setActiveSegment] = useState<string>('all');
   const [selectedBrand, setSelectedBrand] = useState<string>('All');
@@ -125,24 +124,8 @@ export default function App({ initialPage }: { initialPage?: string }) {
     setLoading(true);
     
     // Subscribe to live products collection updates
-    const unsubscribeProducts = onProductsSnapshot((snapshotList) => {
-      // Unfinished records (no brand, or a sample photo) stay in the Inventory Manager
-      // and appear here by themselves once they are completed.
-      const ready = snapshotList.filter((p) => String(p.brand || "").trim() && !/\/\/example\.com\//.test(p.image || p.imageUrl || ""));
-      const mapped = ready.map(p => ({
-        id: p.id,
-        name: p.name,
-        brand: p.brand,
-        size: p.size,
-        feature: p.feature,
-        price: p.price,
-        badge: p.badge || (p.category === "hot-selling" ? "Hot Selling" : p.category === "new-brands" ? "New Arrival" : "Famous"),
-        segment: p.segment || (p.category === "hot-selling" ? "hot" : p.category === "new-brands" ? "new" : "famous") as "hot" | "new" | "famous",
-        image: p.image || p.imageUrl,
-        stock: p.stock || 0,
-        description: p.description || `Premium quality tire from ${p.brand}.`
-      }));
-      setProducts(withCatalogue(mapped));
+    const unsubscribeProducts = onProductsSnapshot((records) => {
+      setProducts(mergeCatalogue(records));
       setLoading(false);
     });
 
@@ -225,8 +208,8 @@ export default function App({ initialPage }: { initialPage?: string }) {
       <div className="bg-gradient-to-r from-brand-orange to-red-600 text-white text-center py-2 px-4 text-xs font-mono font-bold uppercase tracking-widest flex items-center justify-center space-x-2 relative z-50">
         <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
         <span className="hidden sm:inline">24/7 EMERGENCY TYRE PUNCTURE BREAKDOWN REPAIR ROAD ASSISTANCE IN LAHORE: </span>
-        <span className="sm:hidden">24/7 LAHORE EMERGENCY ASSISTANCE: </span>
-        <a href={`tel:${BUSINESS_INFO.phoneRaw}`} className="underline hover:opacity-85 ml-1 font-sans font-extrabold text-xs tracking-normal">
+        <span className="sm:hidden">24/7 tyre help: </span>
+        <a href={`tel:${BUSINESS_INFO.phoneRaw}`} className="whitespace-nowrap underline hover:opacity-85 ml-1 font-sans font-extrabold text-xs tracking-normal">
           📞 {BUSINESS_INFO.phone}
         </a>
       </div>
@@ -465,7 +448,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
                     <button
                       key={seg.id}
                       onClick={() => setActiveSegment(seg.id as any)}
-                      className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                      className={`min-h-11 px-4 rounded-xl text-sm font-semibold transition-all ${
                         activeSegment === seg.id
                           ? "bg-brand-orange text-white"
                           : darkMode
@@ -488,7 +471,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     onClick={() => setSelectedBrand('All')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    className={`min-h-11 px-4 rounded-lg text-sm font-medium transition-all ${
                       selectedBrand === 'All'
                         ? "border border-brand-orange text-brand-orange bg-brand-orange/10 font-bold"
                         : darkMode
@@ -499,7 +482,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
                   >
                     All Brands
                   </button>
-                  {BRANDS.map((br) => (
+                  {([...new Set(products.map((p) => p.brand))] as string[]).map((name) => ({ name })).map((br) => (
                     <button
                       key={br.name}
                       onClick={() => setSelectedBrand(br.name)}
@@ -588,7 +571,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
 
         {/* ONE PAGE PER TYRE, BRAND AND SIZE */}
         {currentPage.includes(":") && (
-          <TyrePages page={currentPage} darkMode={darkMode} onNavigate={goTo} onSelect={setSelectedTire} />
+          <TyrePages page={currentPage} products={products} loading={loading} darkMode={darkMode} onNavigate={goTo} onSelect={setSelectedTire} />
         )}
 
         {/* SERVICE AND GUIDE PAGES */}
@@ -677,18 +660,18 @@ export default function App({ initialPage }: { initialPage?: string }) {
               <div>
                 <div className="inline-flex items-center space-x-2 bg-brand-orange/10 px-3 py-1 rounded-full text-brand-orange text-xs font-mono font-bold uppercase tracking-wider mb-2">
                   <FolderLock className="w-3.5 h-3.5" />
-                  <span>Real Backend Integration Console</span>
+                  <span>Admin</span>
                 </div>
                 <h1 className="text-3xl sm:text-4xl font-display font-black tracking-tight mt-1">
-                  Firestore Inventory Manager
+                  Shop manager
                 </h1>
                 <p className={`text-sm mt-1 max-w-2xl ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                  Admin board connected directly with our provisioned cloud Firestore. Any tyre product configured, edited, or removed in this environment reflects onto the landing page immediately.
+                  Add, change, hide or remove tyres. Changes show on the website straight away.
                 </p>
               </div>
 
               <div className="flex items-center space-x-2 bg-green-500/10 border border-green-500/20 text-emerald-500 text-xs px-3 py-1.8 rounded-xl font-mono">
-                <span>Secure DB Mode</span>
+                <span>Connected</span>
               </div>
             </div>
 

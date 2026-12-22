@@ -1,11 +1,14 @@
 import { MessageSquare, Phone } from "lucide-react";
 import { BUSINESS_INFO, type TireProduct } from "../data";
-import { BRAND_PAGES, CATALOGUE, SIZE_PAGES, carsFor, rateLink } from "../catalogue";
+import { BRAND_PAGES, SIZE_PAGES, carsFor, rateLink } from "../catalogue";
+import { onTyreImageError, tyreImage } from "../lib/tyreImage";
 import PageLink from "./PageLink";
 import TireCard from "./TireCard";
 
 interface Props {
   page: string;
+  products: TireProduct[];
+  loading: boolean;
   darkMode: boolean;
   onNavigate: (page: string) => void;
   onSelect: (tyre: TireProduct) => void;
@@ -43,7 +46,7 @@ export function TyreLinks({ onNavigate, darkMode }: { onNavigate: (page: string)
   );
 }
 
-export default function TyrePages({ page, darkMode, onNavigate, onSelect }: Props) {
+export default function TyrePages({ page, products, loading, darkMode, onNavigate, onSelect }: Props) {
   const [kind, slug] = page.split(":");
   const muted = darkMode ? "text-slate-300" : "text-slate-600";
   const box = darkMode ? "border-white/10 bg-white/5" : "border-slate-200 bg-slate-50";
@@ -60,8 +63,9 @@ export default function TyrePages({ page, darkMode, onNavigate, onSelect }: Prop
   const shell = "pt-10 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8";
 
   if (kind !== "tyre") {
-    const entry = (kind === "brand" ? BRAND_PAGES : SIZE_PAGES).find((item) => item.slug === slug);
-    if (!entry) return null;
+    const listed = (kind === "brand" ? BRAND_PAGES : SIZE_PAGES).find((item) => item.slug === slug);
+    if (!listed) return null;
+    const entry = { ...listed, tyres: products.filter((item) => (kind === "brand" ? item.brand : item.size) === listed.name) };
     const cars = kind === "size" ? carsFor(entry.name) : [];
     const size = kind === "size" ? measure(entry.name) : null;
     const sizes = [...new Set(entry.tyres.map((tyre) => tyre.size))];
@@ -81,15 +85,21 @@ export default function TyrePages({ page, darkMode, onNavigate, onSelect }: Prop
     );
   }
 
-  const tyre = CATALOGUE.find((item) => item.id === `list-${slug}`);
-  if (!tyre) return null;
+  const tyre = products.find((item) => item.id === `own-${slug}` || item.id === `list-${slug}`);
+  if (!tyre) return (
+    <article className={shell}>
+      {crumbs("Tyre")}
+      <h1 className="text-3xl font-display font-black">{loading ? "Loading tyre…" : "This tyre is not available now"}</h1>
+      {!loading && <><p className={`mt-3 ${muted}`}>Here are other tyres we list. You can also ask us on WhatsApp.</p><Grid tyres={products.slice(0, 8)} /></>}
+    </article>
+  );
   const full = `${tyre.name} ${tyre.size}`;
   const size = measure(tyre.size), cars = carsFor(tyre.size);
-  const sameModel = CATALOGUE.filter((item) => item.name === tyre.name && item.id !== tyre.id);
-  const sameSize = CATALOGUE.filter((item) => item.size === tyre.size && item.id !== tyre.id);
-  const sameType = CATALOGUE.filter((item) => item.badge === tyre.badge && item.size !== tyre.size && item.name !== tyre.name);
+  const sameModel = products.filter((item) => item.name === tyre.name && item.id !== tyre.id);
+  const sameSize = products.filter((item) => item.size === tyre.size && item.id !== tyre.id);
+  const sameType = products.filter((item) => item.badge === tyre.badge && item.size !== tyre.size && item.name !== tyre.name);
   const brandPage = BRAND_PAGES.find((item) => item.name === tyre.brand), sizePage = SIZE_PAGES.find((item) => item.name === tyre.size);
-  const facts: [string, string][] = [["Brand", tyre.brand === "GTR" ? "GTR (General Tyre)" : tyre.brand], ["Model", tyre.name.slice(tyre.brand.length + 1)], ["Size", tyre.size], ["Type", tyre.badge]];
+  const facts: [string, string][] = [["Brand", tyre.brand === "GTR" ? "GTR (General Tyre)" : tyre.brand], ["Model", tyre.name.toLowerCase().startsWith(tyre.brand.toLowerCase()) ? tyre.name.slice(tyre.brand.length).trim() || tyre.name : tyre.name], ["Size", tyre.size], ["Type", tyre.badge]];
   if (size) {
     facts.push(["Width", `${size.width} mm`]);
     if (size.sidewall) facts.push(["Sidewall height", `${size.sidewall} mm`]);
@@ -101,18 +111,19 @@ export default function TyrePages({ page, darkMode, onNavigate, onSelect }: Prop
       {crumbs(full)}
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
         <figure>
-          <img src={tyre.image} alt={`${full} tyre`} width={720} height={540} className="w-full rounded-3xl bg-[#ececee]" />
-          <figcaption className={`mt-2 text-xs ${muted}`}>Picture for guidance. Tread design can differ.</figcaption>
+          <img src={tyreImage(tyre.image)} onError={onTyreImageError} alt={`${full} tyre`} width={720} height={540} className="w-full rounded-3xl bg-[#ececee]" />
+          {tyreImage(tyre.image).startsWith("/images/") && <figcaption className={`mt-2 text-xs ${muted}`}>Picture for guidance. Tread design can differ.</figcaption>}
         </figure>
         <div>
           <h1 className="text-3xl sm:text-4xl font-display font-black tracking-tight">{full} tyre in Lahore</h1>
           <p className={`mt-4 text-base leading-relaxed ${muted}`}>
-            Ask us for today's {full} price and stock. {cars.length > 0 ? `This size is listed for some ${cars.join(", ")} models. ` : ""}We fit and balance tyres at our shop in Faisal Town, Lahore, open 24 hours.
+            {tyre.price > 0 ? `Price: PKR ${tyre.price.toLocaleString("en-PK")}. Ask us to confirm today's stock. ` : `Ask us for today's ${full} price and stock. `}{cars.length > 0 ? `This size is listed for some ${cars.join(", ")} models. ` : ""}We fit and balance tyres at our shop in Faisal Town, Lahore, open 24 hours.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <a href={rateLink(BUSINESS_INFO.whatsappUrl, tyre)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-700 px-6 py-3.5 font-bold text-white"><MessageSquare className="w-4 h-4" /> Get rate on WhatsApp</a>
+            <a href={rateLink(BUSINESS_INFO.whatsappUrl, tyre)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-700 px-6 py-3.5 font-bold text-white"><MessageSquare className="w-4 h-4" /> {tyre.price > 0 ? "Order on WhatsApp" : "Get rate on WhatsApp"}</a>
             <a href={`tel:${BUSINESS_INFO.phoneRaw}`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-6 py-3.5 font-bold text-white"><Phone className="w-4 h-4" /> Call {BUSINESS_INFO.phone}</a>
           </div>
+          {tyre.source === "own" && tyre.description && <p className={`mt-6 leading-relaxed ${muted}`}>{tyre.description}</p>}
           <dl className={`mt-8 grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl border p-5 ${box}`}>
             {facts.map(([name, value]) => <div key={name}><dt className={`text-xs ${muted}`}>{name}</dt><dd className="font-bold">{value}</dd></div>)}
           </dl>

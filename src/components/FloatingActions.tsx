@@ -43,14 +43,14 @@ export default function FloatingActions({ darkMode, selectedTire }: FloatingActi
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 z-50 sm:hidden px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 bg-black/90 backdrop-blur-xl border-t border-white/10">
-        <div className="grid grid-cols-3 gap-2">
-          <a href={`tel:${BUSINESS_INFO.phoneRaw}`} className="min-h-12 rounded-xl bg-brand-orange text-white flex items-center justify-center gap-1.5 text-xs font-extrabold shadow-lg" aria-label="Call HBT">
+        <div className="grid grid-cols-3 gap-1.5 min-[360px]:gap-2">
+          <a href={`tel:${BUSINESS_INFO.phoneRaw}`} className="min-h-12 min-w-0 px-1 rounded-xl bg-brand-orange text-white flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-[11px] min-[360px]:text-xs font-extrabold shadow-lg" aria-label="Call HBT">
             <Phone className="w-4 h-4" /> Call
           </a>
-          <a href={getWhatsAppUrl()} target="_blank" rel="noopener noreferrer" className="min-h-12 rounded-xl bg-green-500 text-white flex items-center justify-center gap-1.5 text-xs font-extrabold shadow-lg" aria-label="WhatsApp HBT">
+          <a href={getWhatsAppUrl()} target="_blank" rel="noopener noreferrer" className="min-h-12 min-w-0 px-1 rounded-xl bg-green-500 text-white flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-[11px] min-[360px]:text-xs font-extrabold shadow-lg" aria-label="WhatsApp HBT">
             <MessageSquare className="w-4 h-4" /> WhatsApp
           </a>
-          <a href={MAP_URL} target="_blank" rel="noopener noreferrer" className="min-h-12 rounded-xl bg-white text-slate-900 flex items-center justify-center gap-1.5 text-xs font-extrabold shadow-lg" aria-label="Get directions to HBT">
+          <a href={MAP_URL} target="_blank" rel="noopener noreferrer" className="min-h-12 min-w-0 px-1 rounded-xl bg-white text-slate-900 flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-[11px] min-[360px]:text-xs font-extrabold shadow-lg" aria-label="Get directions to HBT">
             <MapPin className="w-4 h-4" /> Directions
           </a>
         </div>

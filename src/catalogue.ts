@@ -3,7 +3,7 @@ import { PAK_CAR_FITMENTS } from "./lib/tireService";
 
 // Tyres shown without a price: customers ask for today's rate on WhatsApp.
 // To remove one, delete its line. A product with the same name and size added in
-// the Inventory Manager replaces the line here.
+// the admin page replaces the line here.
 // GTR (formerly General Tyre Pakistan) names and sizes follow the GTR Master Catalogue.
 // After adding a line, run scripts/tyre-images/render.py to make its picture.
 export type TyreType = "Car" | "SUV & 4x4" | "Performance" | "Van & pickup";
@@ -96,19 +96,57 @@ export const CATALOGUE: TireProduct[] = LIST.map(([brand, model, size, type, pop
   };
 });
 
-const key = (tyre: TireProduct) => `${tyre.name}|${tyre.size}`.toLowerCase().replace(/[^a-z0-9|]/g, "");
+const key = (tyre: { name?: string; size?: string }) => `${tyre.name}|${tyre.size}`.toLowerCase().replace(/[^a-z0-9|]/g, "");
 
-/** The shop's own database records come first and replace matching lines above. */
-export function withCatalogue(own: TireProduct[]): TireProduct[] {
-  const taken = new Set(own.map(key));
-  return [...own, ...CATALOGUE.filter((tyre) => !taken.has(key(tyre)))];
+/**
+ * Joins the ready-made list with the shop's own database records.
+ * A record with the same ID (or the same name and size) replaces the listed tyre; `hidden` removes it from the shop.
+ */
+export function mergeCatalogue(records: any[], forAdmin = false): TireProduct[] {
+  const listed = new Map(CATALOGUE.map((tyre) => [tyre.id, tyre]));
+  const byKey = new Map(CATALOGUE.map((tyre) => [key(tyre), tyre.id]));
+  const changed = new Map<string, TireProduct>();
+  const own: TireProduct[] = [];
+  for (const record of records) {
+    const tyre: TireProduct = {
+      id: record.id,
+      name: record.name || "Tyre",
+      brand: String(record.brand || "").trim(),
+      size: record.size || "",
+      feature: record.feature || "",
+      price: Number(record.price) || 0,
+      badge: record.badge || "Car",
+      segment: record.segment || (record.category === "hot-selling" ? "hot" : record.category === "new-brands" ? "new" : "famous"),
+      image: record.image || record.imageUrl || "",
+      description: record.description || "",
+      stock: record.trackStock === false || record.stock === undefined ? undefined : Number(record.stock),
+      hidden: Boolean(record.hidden),
+    };
+    const listId = listed.has(tyre.id) ? tyre.id : byKey.get(key(tyre));
+    tyre.source = listId ? "changed" : "own";
+    // Unfinished records (no brand, or a sample photo) wait in the admin list until completed.
+    const unfinished = !tyre.brand || /\/\/example\.com\//.test(tyre.image);
+    if (!forAdmin && !listId && (unfinished || tyre.hidden)) continue;
+    if (listId && !unfinished) changed.set(listId, tyre);
+    else if (forAdmin || !listId) own.push(tyre);
+  }
+  const rest = CATALOGUE.map((tyre) => changed.get(tyre.id) || (forAdmin ? { ...tyre, source: "list" as const } : tyre));
+  return [...own, ...rest].filter((tyre) => forAdmin || !tyre.hidden);
 }
+
+export const ownId = (brand: string, model: string, size: string) => `own-${slugify(`${brand}-${model}-${size}`)}`.slice(0, 120);
+
+/** "195 / 65 r 15" becomes "195/65R15". */
+export const cleanSize = (size: string) => size.toUpperCase().replace(/\s+/g, "").replace(/ZR(?=\d)/, "R");
 
 export const rateLink = (whatsappUrl: string, tyre: TireProduct) =>
   `${whatsappUrl}?text=${encodeURIComponent(`Hello Haider Brothers, please share today's rate and stock for ${tyre.name}, size ${tyre.size}.`)}`;
 
-/** Page key for a listed tyre; the shop's own database records have no page of their own. */
-export const tyrePage = (tyre: TireProduct) => (tyre.id.startsWith("list-") ? `tyre:${tyre.id.slice(5)}` : null);
+/** Page key of a tyre. Old records with random IDs have no page of their own. */
+export const tyrePage = (tyre: TireProduct) => {
+  const match = tyre.id.match(/^(?:list|own)-(.+)$/);
+  return match ? `tyre:${match[1]}` : null;
+};
 
 const group = (field: "brand" | "size", min: number) =>
   [...new Set(CATALOGUE.map((tyre) => tyre[field]))]

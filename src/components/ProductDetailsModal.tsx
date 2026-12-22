@@ -53,7 +53,7 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
               <h3 className="font-display text-2xl font-extrabold text-white leading-tight">
                 {tire.name}
               </h3>
-              <p className="text-xs text-slate-300 mt-1">Picture for guidance. Tread design can differ.</p>
+              {tyreImage(tire.image).startsWith("/images/") && <p className="text-xs text-slate-300 mt-1">Picture for guidance. Tread design can differ.</p>}
             </div>
           </div>
 

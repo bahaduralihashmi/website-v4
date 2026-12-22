@@ -64,27 +64,43 @@ for (const { name, slug, tyres } of SIZE_PAGES) {
     tyres: tyres.map((tyre) => tyre.id.slice(5)),
   };
 }
-for (const tyre of CATALOGUE) {
-  const slug = tyre.id.slice(5), cars = carsFor(tyre.size);
-  PAGES[`tyre:${slug}`] = {
+export function tyreSeo(tyre: { id: string; name: string; size: string; image: string }): PageSeo {
+  const slug = tyre.id.replace(/^(list|own)-/, ""), cars = carsFor(tyre.size);
+  return {
     path: `/tyres/${slug}`, label: `${tyre.name} ${tyre.size}`, priority: "0.7", parent: "catalogue", image: tyre.image,
     title: `${tyre.name} ${tyre.size} Price in Lahore | HBT`,
     description: clip(`${tyre.name} ${tyre.size} tyre${cars.length ? ` for ${listOf(cars.slice(0, 2))}` : ""} in Faisal Town, Lahore. Get today's price and stock on WhatsApp. Fitting and balancing at our shop.`),
   };
 }
+for (const tyre of CATALOGUE) PAGES[`tyre:${tyre.id.slice(5)}`] = tyreSeo(tyre);
 
 export function pageFromPath(pathname: string): string {
   const clean = pathname.replace(/\/+$/, "") || "/";
-  return Object.keys(PAGES).find((key) => PAGES[key].path === clean) || "home";
+  const known = Object.keys(PAGES).find((key) => PAGES[key].path === clean);
+  if (known) return known;
+  const tyre = clean.match(/^\/tyres\/([a-z0-9-]+)$/); // added by the owner in the admin page
+  return tyre ? `tyre:${tyre[1]}` : "home";
 }
-export const pathFor = (page: string) => PAGES[page]?.path || "/";
+export const pathFor = (page: string) => PAGES[page]?.path || (page.startsWith("tyre:") ? `/tyres/${page.slice(5)}` : "/");
 
 /** Keep the browser tab, description and canonical in step while moving between pages. */
-export function applySeo(page: string) {
-  const seo = PAGES[page];
-  if (!seo) return;
+export function applySeo(page: string, tyres: { id: string; name: string; size: string; image: string }[] = [], loaded = true) {
+  const tyre = page.startsWith("tyre:") ? tyres.find((item) => item.id.replace(/^(list|own)-/, "") === page.slice(5)) : undefined;
+  const seo = tyre ? tyreSeo(tyre) : PAGES[page];
+  // A tyre that was removed from the shop should also leave Google.
+  const gone = page.startsWith("tyre:") && loaded && !tyre;
+  document.querySelector('meta[name="robots"]')?.setAttribute("content", gone ? "noindex" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+  if (gone) document.title = "Tyre not available | Haider Brothers Traders";
+  if (!seo || gone) return;
   document.title = seo.title;
   document.querySelector('meta[name="description"]')?.setAttribute("content", seo.description);
-  const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  if (canonical) canonical.href = new URL(seo.path, canonical.href).href;
+  const site = document.querySelector<HTMLMetaElement>('meta[name="site-url"]')?.content;
+  if (!site) return;
+  let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    document.head.append(canonical);
+  }
+  canonical.href = site + seo.path;
 }

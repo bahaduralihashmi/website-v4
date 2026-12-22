@@ -1,55 +1,17 @@
-import React, { useState, useEffect, useRef } from "react";
-import { TireProduct } from "../data";
+import React, { useState, useEffect } from "react";
+import TyreManager from "./TyreManager";
 import { 
-  getTireProducts, 
-  saveTireProduct, 
-  deleteTireProduct 
-} from "../lib/tireService";
-import { 
-  loginAdmin, 
   logoutAdmin, 
   checkAuthState, 
-  createAdminUser,
   bulkUpdatePrices,
-  getLowStockProducts,
-  onProductsSnapshot,
   exportToJSON,
   importFromJSON,
   isBrowserOnline,
   registerNetworkStateListener,
-  uploadProductImage,
-  ProductDocument,
   getVisitorLogs,
   VisitorRecord
 } from "../lib/firebaseService";
-import { 
-  Plus, 
-  Trash2, 
-  Edit, 
-  Database, 
-  Wrench, 
-  RefreshCw, 
-  Sparkles, 
-  Save, 
-  X, 
-  Search, 
-  Tag, 
-  Check,
-  User,
-  Lock,
-  LogOut,
-  Download,
-  Upload,
-  AlertTriangle,
-  FileSpreadsheet,
-  Wifi,
-  WifiOff,
-  Image as ImageIcon,
-  Eye,
-  Users,
-  Monitor,
-  Globe
-} from "lucide-react";
+import { Wrench, RefreshCw, Tag, Lock, LogOut, Download, Upload, FileSpreadsheet, Wifi, WifiOff, Eye, Users, Monitor, Globe } from "lucide-react";
 import { User as AuthUser } from "firebase/auth";
 
 interface InventoryManagerProps {
@@ -58,51 +20,19 @@ interface InventoryManagerProps {
 }
 
 export default function InventoryManager({ darkMode, onRefreshProducts }: InventoryManagerProps) {
-  const [products, setProducts] = useState<TireProduct[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [showAddForm, setShowAddForm] = useState<boolean>(false);
-  const [editingProduct, setEditingProduct] = useState<any | null>(null);
-
   // Connection State
   const [isOnline, setIsOnline] = useState<boolean>(isBrowserOnline());
 
   // Authentication State
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
-  const [authEmail, setAuthEmail] = useState<string>("");
-  const [authPassword, setAuthPassword] = useState<string>("");
-  const [isRegisterMode, setIsRegisterMode] = useState<boolean>(false);
-  const [authLoading, setAuthLoading] = useState<boolean>(false);
-
   // Bulk operation states
   const [bulkPercent, setBulkPercent] = useState<number>(10);
   const [bulkLoading, setBulkLoading] = useState<boolean>(false);
 
-  // Form State for Adding / Editing
-  const [formId, setFormId] = useState<string>("");
-  const [formName, setFormName] = useState<string>("");
-  const [formBrand, setFormBrand] = useState<string>("");
-  const [formSize, setFormSize] = useState<string>("");
-  const [formFeature, setFormFeature] = useState<string>("");
-  const [formPrice, setFormPrice] = useState<number>(15000);
-  const [formStock, setFormStock] = useState<number>(10);
-  const [formBadge, setFormBadge] = useState<string>("Hot Selling");
-  const [formSegment, setFormSegment] = useState<"hot" | "new" | "famous">("hot");
-  const [formImage, setFormImage] = useState<string>("");
-  const [formDescription, setFormDescription] = useState<string>("");
-
-  // Upload state
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [uploadLoading, setUploadLoading] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Low stock products alert list
-  const [lowStockProducts, setLowStockProducts] = useState<ProductDocument[]>([]);
-
   // Visitor Analytics State
   const [visitorLogs, setVisitorLogs] = useState<VisitorRecord[]>([]);
   const [visitorStatsLoading, setVisitorStatsLoading] = useState<boolean>(false);
-  const [activeAdminTab, setActiveAdminTab] = useState<"products" | "visitors">("products");
+  const [activeAdminTab, setActiveAdminTab] = useState<"products" | "visitors" | "tools">("products");
 
   // Notification Toast log
   const [logMessage, setLogMessage] = useState<{ text: string; type: "success" | "error" | "info" } | null>(null);
@@ -141,32 +71,9 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
       setCurrentUser(user);
     });
 
-    // 3. Real-time Snapshot listeners
-    const removeSnapshotListener = onProductsSnapshot((snapshotList) => {
-      const mapped = snapshotList.map(p => ({
-        id: p.id,
-        name: p.name,
-        brand: p.brand,
-        size: p.size,
-        feature: p.feature,
-        price: p.price,
-        badge: p.badge || (p.category === "hot-selling" ? "Hot Selling" : p.category === "new-brands" ? "New Arrival" : "Famous"),
-        segment: p.segment || (p.category === "hot-selling" ? "hot" : p.category === "new-brands" ? "new" : "famous"),
-        image: p.image || p.imageUrl,
-        stock: p.stock || 0,
-        description: p.description || ""
-      }));
-      setProducts(mapped);
-      setLoading(false);
-      
-      // Update low stock list
-      getLowStockProducts(5).then(lows => setLowStockProducts(lows)).catch(err => console.log(err));
-    });
-
     return () => {
       removeNetworkListener();
       removeAuthListener();
-      removeSnapshotListener();
     };
   }, []);
 
@@ -175,177 +82,12 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
     setTimeout(() => setLogMessage(null), 4000);
   };
 
-  // Login handler
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!authEmail || !authPassword) {
-      triggerToast("Please supply email and password", "error");
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      if (isRegisterMode) {
-        await createAdminUser(authEmail, authPassword);
-        triggerToast("Admin created and authenticated successfully!", "success");
-      } else {
-        await loginAdmin(authEmail, authPassword);
-        triggerToast("Authenticated successfully as Administrator!", "success");
-      }
-      setAuthEmail("");
-      setAuthPassword("");
-    } catch (err: any) {
-      triggerToast(err.message || "Authentication attempt rejected.", "error");
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
   const handleSignOut = async () => {
     try {
       await logoutAdmin();
       triggerToast("Signed out successfully.", "info");
     } catch (err) {
       triggerToast("Signout failed.", "error");
-    }
-  };
-
-  // Pre-fill edit form
-  const handleEditClick = (prod: any) => {
-    setEditingProduct(prod);
-    setFormId(prod.id);
-    setFormName(prod.name);
-    setFormBrand(prod.brand);
-    setFormSize(prod.size);
-    setFormFeature(prod.feature);
-    setFormPrice(prod.price);
-    setFormStock(prod.stock || 10);
-    setFormBadge(prod.badge);
-    setFormSegment(prod.segment);
-    setFormImage(prod.image);
-    setFormDescription(prod.description);
-    setShowAddForm(true); // Open the form drawer
-    window.scrollTo({ top: 120, behavior: "smooth" });
-  };
-
-  // Reset/Clear Form Fields
-  const clearForm = () => {
-    setEditingProduct(null);
-    setFormId("");
-    setFormName("");
-    setFormBrand("");
-    setFormSize("");
-    setFormFeature("");
-    setFormPrice(15000);
-    setFormStock(10);
-    setFormBadge("New Arrival");
-    setFormSegment("new");
-    setFormImage("");
-    setFormDescription("");
-    setSelectedFile(null);
-  };
-
-  // Handle storage file uploads
-  const handleFileUploadChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
-    }
-  };
-
-  // Trigger storage upload
-  const handleImageUploadToStorage = async () => {
-    if (!selectedFile) {
-      triggerToast("Please select a file to upload first.", "info");
-      return;
-    }
-    if (!formName) {
-      triggerToast("Please define the Tyre Name first to tag your image correctly.", "info");
-      return;
-    }
-    setUploadLoading(true);
-    try {
-      const responseUrl = await uploadProductImage(selectedFile, formName);
-      setFormImage(responseUrl);
-      triggerToast("Image asset uploaded to Storage bucket successfully!", "success");
-      setSelectedFile(null);
-    } catch (err: any) {
-      triggerToast(err.message || "Failed to upload image. Writes are restricted.", "error");
-    } finally {
-      setUploadLoading(false);
-    }
-  };
-
-  // Create / Save Handler (triggers Firebase writing)
-  const handleSaveProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formName || !formBrand || !formSize || !formPrice) {
-      triggerToast("Please fill in all mandatory inputs.", "error");
-      return;
-    }
-
-    if (!currentUser) {
-      triggerToast("Unauthorized operation. Please log in as Administrator first.", "error");
-      return;
-    }
-
-    const imgUrl = formImage.trim() || "https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&q=80&w=600";
-    const customId = formId || `custom-${Date.now()}`;
-
-    const parsedPrice = parseInt(String(formPrice), 10);
-    const parsedStock = parseInt(String(formStock), 10);
-    if (isNaN(parsedPrice) || parsedPrice <= 0) {
-      triggerToast("Price must be a valid positive integer.", "error");
-      return;
-    }
-
-    const categoryMapped = formSegment === "hot" ? "hot-selling" : formSegment === "new" ? "new-brands" : "famous";
-
-    const payload: TireProduct & { stock: number } = {
-      id: customId,
-      name: formName,
-      brand: formBrand,
-      size: formSize,
-      feature: formFeature,
-      price: parsedPrice,
-      badge: formBadge,
-      segment: formSegment,
-      image: imgUrl,
-      stock: parsedStock,
-      description: formDescription.trim() || `Premium high-durability tire configured specifically for the local roads of Lahore.`
-    };
-
-    try {
-      await saveTireProduct(payload);
-      triggerToast(
-        editingProduct 
-          ? `Successfully saved modifications for '${payload.name}'!` 
-          : `Successfully registered and seeded '${payload.name}' into the database!`,
-        "success"
-      );
-      clearForm();
-      setShowAddForm(false);
-      onRefreshProducts(); // Trigger app refetch
-    } catch (err: any) {
-      console.error(err);
-      triggerToast(`Operation rejected. Verify schema rules or Admin privileges.`, "error");
-    }
-  };
-
-  // Delete Handler
-  const handleDeleteClick = async (id: string, name: string) => {
-    if (!currentUser) {
-      triggerToast("Authentication required. Please log in to complete deletions.", "error");
-      return;
-    }
-    if (!window.confirm(`Are you absolutely sure you want to delete '${name}'?`)) {
-      return;
-    }
-
-    try {
-      await deleteTireProduct(id);
-      triggerToast(`Deleted '${name}' from Firestore!`, "info");
-      onRefreshProducts();
-    } catch (err) {
-      triggerToast("Restricted write. Confirm your role.", "error");
     }
   };
 
@@ -401,22 +143,11 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
     }
   };
 
-  // Filter local inventory display list
-  const filteredProducts = products.filter((p) => {
-    const term = searchQuery.toLowerCase();
-    return (
-      p.name.toLowerCase().includes(term) ||
-      p.brand.toLowerCase().includes(term) ||
-      p.size.toLowerCase().includes(term) ||
-      p.segment.toLowerCase().includes(term)
-    );
-  });
-
   return (
     <div className="space-y-8">
       {/* Toast Alert popup banner */}
       {logMessage && (
-        <div className={`fixed bottom-6 right-6 z-55 max-w-sm rounded-2xl p-4 shadow-2xl border transition-all duration-300 flex items-center space-x-3 text-sm font-semibold animate-bounce ${
+        <div className={`fixed bottom-24 left-4 right-4 sm:left-auto sm:right-6 z-[80] max-w-sm rounded-2xl p-4 shadow-2xl border transition-all duration-300 flex items-center space-x-3 text-sm font-semibold ${
           logMessage.type === "success" 
             ? "bg-green-600 text-white border-green-500" 
             : logMessage.type === "error" 
@@ -436,12 +167,12 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
           {isOnline ? (
             <span className="flex items-center space-x-1.5 text-emerald-500">
               <Wifi className="w-4 h-4" />
-              <span className="font-bold">SYSTEM ONLINE</span>
+              <span className="font-bold">Online</span>
             </span>
           ) : (
             <span className="flex items-center space-x-1.5 text-rose-500">
               <WifiOff className="w-4 h-4 animate-pulse" />
-              <span className="font-bold">SYSTEM OFFLINE (LOCAL CACHE SHIELDS ACTIVE)</span>
+              <span className="font-bold">Offline</span>
             </span>
           )}
         </div>
@@ -469,135 +200,17 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
         </div>
       </div>
 
-      {/* Admin Credentials Login Form Panel (when not logged in) */}
-      {!currentUser && (
-        <form
-          onSubmit={handleAuthSubmit}
-          className={`p-6 rounded-3xl border ${
-            darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200 shadow-sm"
-          }`}
-          id="admin-login-form"
-        >
-          <div className="flex items-center space-x-2 mb-4">
-            <Lock className="w-5 h-5 text-brand-orange" />
-            <h3 className="font-display font-bold text-base">
-              {isRegisterMode ? "Create New Security Admin Account" : "Registered Administrator Authentication"}
-            </h3>
-          </div>
-          <p className="text-xs text-slate-400 mb-4 leading-relaxed">
-            By default, Firestore security rules block unauthorized browser requests. Use this panel to sign in with an administrator email and password, or quickly register a credentials profile below!
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="text-[10px] uppercase font-mono tracking-wider block mb-1">Email Username</label>
-              <input
-                type="email"
-                required
-                placeholder="e.g. admin@haiderbrothers.com"
-                value={authEmail}
-                onChange={(e) => setAuthEmail(e.target.value)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:outline-none focus:ring-1 focus:ring-brand-orange ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-slate-50 border-slate-200"
-                }`}
-                id="admin-email-field"
-              />
-            </div>
-
-            <div>
-              <label className="text-[10px] uppercase font-mono tracking-wider block mb-1">Secure Password</label>
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:outline-none focus:ring-1 focus:ring-brand-orange ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-slate-50 border-slate-200"
-                }`}
-                id="admin-password-field"
-              />
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setIsRegisterMode(!isRegisterMode)}
-              className="text-xs text-brand-orange hover:underline self-start text-left"
-            >
-              {isRegisterMode ? "Already have an account? Sign in here" : "Don't have an admin credential? Register one instantly"}
-            </button>
-
-            <button
-              type="submit"
-              disabled={authLoading}
-              className="bg-brand-orange hover:bg-brand-orange-dark text-white font-bold p-2.5 px-6 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow-md shadow-brand-orange/20"
-              id="admin-auth-btn"
-            >
-              {authLoading ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <User className="w-3.5 h-3.5" />
-              )}
-              <span>{isRegisterMode ? "Create Admin Credentials" : "Authorize Session"}</span>
-            </button>
-          </div>
-        </form>
+      {currentUser && (
+        <div className="flex flex-wrap gap-2" role="tablist">
+          {([["products", "Tyres"], ["visitors", "Visitors"], ["tools", "Prices & backup"]] as const).map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={activeAdminTab === key} onClick={() => setActiveAdminTab(key)} className={`min-h-11 rounded-xl px-5 text-sm font-bold ${activeAdminTab === key ? "bg-brand-orange text-white" : darkMode ? "bg-white/10" : "bg-slate-100"}`}>{label}</button>
+          ))}
+        </div>
       )}
 
-      {/* KPI stats display */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className={`p-5 rounded-2xl border flex items-center space-x-4 transition-all ${
-          darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/60 shadow-xs"
-        }`}>
-          <div className="p-3 bg-brand-orange/10 rounded-xl text-brand-orange font-bold text-lg">
-            <Database className="w-5 h-5" />
-          </div>
-          <div>
-            <span className={`text-[10px] font-mono block ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-              FIRESTORE PRODUCTS COUNT
-            </span>
-            <span className="text-xl sm:text-2xl font-display font-black text-brand-orange leading-none">
-              {products.length} Items
-            </span>
-          </div>
-        </div>
-
-        <div className={`p-5 rounded-2xl border flex items-center space-x-4 transition-all ${
-          darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/60 shadow-xs"
-        }`}>
-          <div className="p-3 bg-green-500/10 rounded-xl text-green-500 font-bold text-lg">
-            <Tag className="w-5 h-5" />
-          </div>
-          <div>
-            <span className={`text-[10px] font-mono block ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-              AVERAGE WHOLESALE RATE
-            </span>
-            <span className="text-xl sm:text-2xl font-display font-black text-green-500 leading-none">
-              PKR {Math.round(products.reduce((acc, current) => acc + current.price, 0) / (products.length || 1)).toLocaleString()}
-            </span>
-          </div>
-        </div>
-
-        <div className={`p-5 rounded-2xl border flex items-center space-x-4 transition-all ${
-          darkMode ? "bg-[#2b2b2e] border-white/5" : "bg-white border-slate-200/60 shadow-xs"
-        }`}>
-          <div className="p-3 bg-indigo-500/10 rounded-xl text-indigo-500 font-bold text-lg">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div>
-            <span className={`text-[10px] font-mono block ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-              CRITICAL RESTOCK LOG (STOCK &lt; 5)
-            </span>
-            <span className="text-xl sm:text-2xl font-display font-black text-indigo-500 leading-none">
-              {lowStockProducts.length} Items Alerted
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Bulk editing & backup portability deck (visible when logged in) */}
+      {activeAdminTab === "products" ? (
+        <TyreManager darkMode={darkMode} />
+      ) : activeAdminTab === "tools" ? (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Module A: Bulk Adjustments */}
         <div className={`p-5 rounded-3xl border flex flex-col justify-between ${
@@ -606,15 +219,15 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
           <div>
             <h4 className="font-display font-bold text-sm tracking-tight flex items-center space-x-1">
               <Tag className="w-4 h-4 text-emerald-500" />
-              <span>Bulk Margin Adjustment Command</span>
+              <span>Change all prices</span>
             </h4>
             <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-              Instantly increment or decrement ALL prices of tires stored in your Firestore database using a single batch payload.
+              Raise or lower every price you have entered. Tyres without a price stay on "Get rate on WhatsApp".
             </p>
 
             <div className="mt-4 space-y-3">
               <label className="text-[10px] font-mono text-slate-400 block">
-                Adjust Rate (Percentage % Value): <span className="text-brand-orange font-bold font-sans text-sm">{bulkPercent > 0 ? `+${bulkPercent}` : bulkPercent}%</span>
+                Change by: <span className="text-brand-orange font-bold font-sans text-sm">{bulkPercent > 0 ? `+${bulkPercent}` : bulkPercent}%</span>
               </label>
               <div className="flex items-center space-x-3">
                 <span className="text-[10px] text-slate-500 font-mono">-50%</span>
@@ -647,7 +260,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
               ) : (
                 <Wrench className="w-4 h-4" />
               )}
-              <span>{currentUser ? `Apply ${bulkPercent}% Price Adjustment` : "Login to enable bulk command"}</span>
+              <span>{currentUser ? `Change all prices by ${bulkPercent}%` : "Login to enable bulk command"}</span>
             </button>
           </div>
         </div>
@@ -659,10 +272,10 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
           <div>
             <h4 className="font-display font-bold text-sm tracking-tight flex items-center space-x-1">
               <FileSpreadsheet className="w-4 h-4 text-indigo-500" />
-              <span>Firebase Backup Data Portability</span>
+              <span>Backup</span>
             </h4>
             <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-              Download your complete inventory collection as a standard JSON file, or restore assets from backups with automatic duplicate detection.
+              Download your saved tyres as a backup file, or load tyres from a backup. Tyres already saved are skipped.
             </p>
           </div>
 
@@ -677,7 +290,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
               }`}
             >
               <Download className="w-4 h-4" />
-              <span>Export Backup</span>
+              <span>Download backup</span>
             </button>
 
             {/* Import file mask */}
@@ -698,430 +311,12 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
                   : "border-slate-300 dark:border-neutral-800 bg-slate-300/10 dark:bg-neutral-800/25 text-slate-500 cursor-not-allowed"
               }`}>
                 <Upload className="w-4 h-4" />
-                <span>Upload JSON</span>
+                <span>Load backup</span>
               </span>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Button controls */}
-      <div className="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
-        <div className="flex items-center gap-2">
-          {currentUser && (
-            <button
-              onClick={() => { clearForm(); setShowAddForm(!showAddForm); }}
-              className="bg-brand-orange hover:bg-brand-orange-dark text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-md shadow-brand-orange/20"
-              id="admin-new-tyre-btn"
-            >
-              {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-              <span>{showAddForm ? "Close Form Panel" : "Add New Tyre"}</span>
-            </button>
-          )}
-
-          <button
-            onClick={() => onRefreshProducts()}
-            className={`p-2.5 rounded-xl border flex items-center gap-1 text-xs transition-all ${
-              darkMode ? "border-white/10 hover:bg-white/5 text-slate-300" : "border-slate-200 hover:bg-slate-50 text-slate-700"
-            }`}
-            title="Refresh list"
-            id="admin-sync-btn"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Sync DB</span>
-          </button>
-        </div>
-
-        {/* Display badge for low stock warning items */}
-        {lowStockProducts.length > 0 && (
-          <div className="bg-amber-500/10 border border-amber-500/20 text-amber-500 py-2.5 px-3.5 rounded-xl text-xs font-semibold flex items-center space-x-1.5">
-            <AlertTriangle className="w-4.5 h-4.5 animate-pulse" />
-            <span>Stock alerts: {lowStockProducts.length} items cataloged under 5 units!</span>
-          </div>
-        )}
-      </div>
-
-      {/* Add / Edit Form Panel */}
-      {showAddForm && currentUser && (
-        <form 
-          onSubmit={handleSaveProduct}
-          className={`p-6 sm:p-8 rounded-2xl border transition-all ${
-            darkMode ? "glassmorphism box-glow" : "glassmorphism-light shadow-xl"
-          }`}
-          id="tire-product-form"
-        >
-          <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/5 mb-6">
-            <h4 className="font-display font-bold text-md flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-brand-orange" />
-              <span>{editingProduct ? `Edit Tyre Configuration: ${editingProduct.name}` : "Create New Tyre Product"}</span>
-            </h4>
-            <button
-              type="button"
-              onClick={clearForm}
-              className={`text-xs ${darkMode ? "text-slate-400 hover:text-white" : "text-slate-600 hover:text-black"}`}
-            >
-              Clear Values
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Tyre Name */}
-            <div>
-              <label className="text-xs font-mono font-semibold block mb-1">Tyre Name (Model) *</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Pilot Sport 5"
-                value={formName}
-                onChange={(e) => setFormName(e.target.value)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              />
-            </div>
-
-            {/* Brand */}
-            <div>
-              <label className="text-xs font-mono font-semibold block mb-1">Brand (Manufacturer) *</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Michelin"
-                value={formBrand}
-                onChange={(e) => setFormBrand(e.target.value)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              />
-            </div>
-
-            {/* Size */}
-            <div>
-              <label className="text-xs font-mono font-semibold block mb-1">Tyre Size Code *</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. 205/55R16"
-                value={formSize}
-                onChange={(e) => setFormSize(e.target.value)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              />
-            </div>
-
-            {/* Feature Highlight */}
-            <div>
-              <label className="text-xs font-mono font-semibold block mb-1">Highlight Feature *</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Comfort ride and wet braking compound"
-                value={formFeature}
-                onChange={(e) => setFormFeature(e.target.value)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              />
-            </div>
-
-            {/* Price (PKR) */}
-            <div>
-              <label className="text-xs font-mono font-semibold block mb-1">Price (PKR Rate) *</label>
-              <input
-                type="number"
-                required
-                min={1}
-                placeholder="e.g. 15000"
-                value={formPrice}
-                onChange={(e) => setFormPrice(parseInt(e.target.value, 10) || 15000)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              />
-            </div>
-
-            {/* Segment Type */}
-            <div>
-              <label className="text-xs font-mono font-semibold block mb-1">Segment Category *</label>
-              <select
-                required
-                value={formSegment}
-                onChange={(e) => {
-                  setFormSegment(e.target.value as any);
-                  if (e.target.value === "hot") setFormBadge("Hot Selling");
-                  else if (e.target.value === "new") setFormBadge("New Arrival");
-                  else setFormBadge("Famous");
-                }}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              >
-                <option value="hot">Hot Selling</option>
-                <option value="new">New Arrival</option>
-                <option value="famous">Famous Bestseller</option>
-              </select>
-            </div>
-
-            {/* Stock Levels */}
-            <div>
-              <label className="text-xs font-mono font-semibold block mb-1">Showroom Stock Units *</label>
-              <input
-                type="number"
-                required
-                min={0}
-                placeholder="e.g. 10"
-                value={formStock}
-                onChange={(e) => setFormStock(parseInt(e.target.value, 10) || 0)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              />
-            </div>
-
-            {/* Image path */}
-            <div>
-              <label className="text-xs font-mono font-semibold block mb-1">Image Address URL</label>
-              <input
-                type="text"
-                placeholder="Leave blank to upload file instead"
-                value={formImage}
-                onChange={(e) => setFormImage(e.target.value)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              />
-            </div>
-
-            {/* Firebase Storage Image Upload module */}
-            <div>
-              <label className="text-xs font-mono font-semibold block mb-1">Upload To Storage Bucket</label>
-              <div className="flex items-center space-x-1">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileUploadChange}
-                  ref={fileInputRef}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`flex-1 p-2.5 rounded-xl text-[10px] font-bold border flex items-center justify-center space-x-1 ${
-                    darkMode ? "border-white/10 bg-white/5 text-slate-300" : "border-slate-200 bg-slate-50 text-slate-700"
-                  }`}
-                >
-                  <ImageIcon className="w-3.5 h-3.5 text-brand-orange" />
-                  <span className="truncate">{selectedFile ? selectedFile.name : "Select Asset"}</span>
-                </button>
-                {selectedFile && (
-                  <button
-                    type="button"
-                    onClick={handleImageUploadToStorage}
-                    disabled={uploadLoading}
-                    className="p-2.5 bg-brand-orange text-white text-[10px] font-bold rounded-xl flex items-center space-x-0.5"
-                  >
-                    {uploadLoading ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
-                    <span>Upload</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Display Badge */}
-            <div>
-              <label className="text-xs font-mono block mb-1">Display Flag Badge</label>
-              <input
-                type="text"
-                value={formBadge}
-                onChange={(e) => setFormBadge(e.target.value)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              />
-            </div>
-
-            {/* Detailed Description */}
-            <div className="md:col-span-2">
-              <label className="text-xs font-mono font-semibold block mb-1">Detailed Commercial Description</label>
-              <textarea
-                rows={2}
-                placeholder="Provide details about speed rating, mileage targets, and wet grip attributes..."
-                value={formDescription}
-                onChange={(e) => setFormDescription(e.target.value)}
-                className={`w-full p-2.5 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/35 border-white/10 text-white" : "bg-white border-slate-200 text-slate-800"
-                }`}
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 flex justify-end space-x-2">
-            <button
-              type="button"
-              onClick={() => { clearForm(); setShowAddForm(false); }}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold ${
-                darkMode ? "bg-white/5 hover:bg-white/10 text-slate-300" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-              }`}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="bg-brand-orange hover:bg-brand-orange-dark text-white font-bold px-5 py-2 rounded-xl text-xs flex items-center space-x-1 shadow-md shadow-brand-orange/25"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span>{editingProduct ? "Save Modifications" : "SeedTest/Publish to Firestore"}</span>
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* Admin Feature Tabs */}
-      {currentUser && (
-        <div className="flex border-b border-black/5 dark:border-white/10 pb-0.5 space-x-6">
-          <button
-            type="button"
-            onClick={() => setActiveAdminTab("products")}
-            className={`pb-3 text-sm font-bold font-display relative transition-all flex items-center space-x-2 ${
-              activeAdminTab === "products" 
-                ? "text-brand-orange" 
-                : "text-slate-400 hover:text-slate-300"
-            }`}
-          >
-            <span>Tire Store Catalog</span>
-            {activeAdminTab === "products" && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-orange rounded-full" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveAdminTab("visitors")}
-            className={`pb-3 text-sm font-bold font-display relative transition-all flex items-center space-x-2 ${
-              activeAdminTab === "visitors" 
-                ? "text-brand-orange" 
-                : "text-slate-400 hover:text-slate-300"
-            }`}
-          >
-            <span className="flex items-center space-x-1.5">
-              <span>Visitor Traffic Analytics</span>
-              <span className="text-[10px] bg-brand-orange/15 text-brand-orange px-2 py-0.5 rounded-full font-mono">
-                {visitorLogs.length} Logs
-              </span>
-            </span>
-            {activeAdminTab === "visitors" && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-orange rounded-full" />
-            )}
-          </button>
-        </div>
-      )}
-
-      {activeAdminTab === "products" ? (
-        /* Main Inventory Listings Search table panel */
-        <div className={`rounded-2xl border overflow-hidden ${
-          darkMode ? "bg-black/20 border-white/10" : "bg-white border-slate-200/80 shadow-xs"
-        }`}>
-          {/* Search header info */}
-          <div className="p-4 border-b border-black/5 dark:border-white/5 flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
-            <h5 className="font-display font-medium text-sm">
-              Live Tire Catalog List ({filteredProducts.length} entries shown)
-            </h5>
-
-            <div className="relative max-w-sm w-full">
-              <input
-                type="text"
-                placeholder="Search by brand, model, size..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full p-2 pl-9 rounded-xl text-xs border focus:ring-1 focus:ring-brand-orange focus:outline-none ${
-                  darkMode ? "bg-black/30 border-white/10 text-white" : "bg-slate-50 border-slate-200 text-slate-800"
-                }`}
-                id="inventory-search-input"
-              />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            </div>
-          </div>
-
-          {/* Loading Indicator */}
-          {loading ? (
-            <div className="p-12 text-center">
-              <RefreshCw className="w-8 h-8 text-brand-orange animate-spin mx-auto mb-2" />
-              <p className="text-xs text-slate-400">Loading catalog indexing records...</p>
-            </div>
-          ) : filteredProducts.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className={`font-mono text-[10px] uppercase font-bold text-slate-500 border-b ${
-                  darkMode ? "bg-white/5 border-white/5" : "bg-slate-50 border-slate-100"
-                }`}>
-                  <tr>
-                    <th className="p-3">Tyre (Make/Model)</th>
-                    <th className="p-3">Brand</th>
-                    <th className="p-3">Size Code</th>
-                    <th className="p-3">Wholesale Price</th>
-                    <th className="p-3">Stock level</th>
-                    <th className="p-3">Segment Highlight</th>
-                    {currentUser && <th className="p-3 text-right">Actions</th>}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-black/5 dark:divide-white/5">
-                  {filteredProducts.map((p: any) => (
-                    <tr key={p.id} className={`hover:bg-brand-orange/5 transition-colors`}>
-                      <td className="p-3 font-semibold text-brand-orange flex items-center gap-2">
-                        <div className="w-6 h-6 rounded bg-slate-500/10 overflow-hidden shrink-0">
-                          <img src={p.image} className="w-full h-full object-cover" alt="" />
-                        </div>
-                        <span>{p.name}</span>
-                      </td>
-                      <td className="p-3 text-slate-400 dark:text-slate-300">{p.brand}</td>
-                      <td className="p-3 font-mono font-medium">{p.size}</td>
-                      <td className="p-3 font-bold text-green-500">PKR {p.price.toLocaleString()}</td>
-                      <td className="p-3 font-mono">
-                        <span className={`p-1 px-2.5 rounded-full text-[10px] font-bold truncate ${
-                          (p.stock || 0) < 5 
-                            ? "bg-rose-500/15 text-rose-500 border border-rose-500/10 animate-pulse" 
-                            : "bg-emerald-500/15 text-emerald-500 border border-emerald-500/10"
-                        }`}>
-                          {p.stock !== undefined ? `${p.stock} Units` : "10 Units"}
-                        </span>
-                      </td>
-                      <td className="p-3 uppercase font-mono text-[10px] tracking-wider text-slate-400">
-                        <span className="bg-slate-500/10 px-2 py-0.5 rounded-md">
-                          {p.segment}
-                        </span>
-                      </td>
-                      {currentUser && (
-                        <td className="p-3 text-right space-x-1">
-                          <button
-                            type="button"
-                            onClick={() => handleEditClick(p)}
-                            className={`p-1.5 rounded-lg text-blue-500 hover:bg-blue-500/10`}
-                            title="Edit product"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteClick(p.id, p.name)}
-                            className={`p-1.5 rounded-lg text-red-500 hover:bg-red-500/10`}
-                            title="Delete product"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="p-10 text-center text-slate-400">
-              <span className="text-2xl block mb-2">🎈</span>
-              <p className="text-xs">No matching tyre configurations found in database.</p>
-            </div>
-          )}
-        </div>
       ) : (
         /* Visitor Traffic Analytics Panel */
         <div className="space-y-6">

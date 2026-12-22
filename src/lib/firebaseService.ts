@@ -48,6 +48,8 @@ export interface ProductDocument {
   image?: string; // UI fallback field
   description?: string; // UI fallback field
   createdAt?: Timestamp | Date | any;
+  hidden?: boolean; // kept in the admin list, not shown to customers
+  trackStock?: boolean; // false = "ask us for stock"
 }
 
 // ---------------------------------------------------------
@@ -151,10 +153,16 @@ export async function addProduct(productData: Omit<ProductDocument, "id">): Prom
   }
 }
 
+/** Creates or updates one tyre under a fixed ID, exactly as typed by the owner. */
+export async function saveProduct(product: ProductDocument): Promise<void> {
+  if (!isBrowserOnline()) throw new Error("You are offline. Connect to the internet and try again.");
+  await setDoc(doc(db, COLLECTION_NAME, product.id), { ...product, updatedAt: serverTimestamp() }, { merge: true });
+}
+
 /**
  * Fetches all products with real-time snapshot support optionally, or via one-shot call
  */
-export async function getAllProducts(isRetry: boolean = false): Promise<ProductDocument[]> {
+export async function getAllProducts(): Promise<ProductDocument[]> {
   try {
     const q = query(collection(db, COLLECTION_NAME));
     const querySnapshot = await getDocs(q);
@@ -164,12 +172,6 @@ export async function getAllProducts(isRetry: boolean = false): Promise<ProductD
       results.push(fillCompatibilityFields({ ...data, id: doc.id }) as ProductDocument);
     });
     
-    // Check and trigger auto-seeding if collection returns empty
-    if (results.length === 0 && !isRetry) {
-      console.log("Empty 'products' collection found. Seeding with 12 defaults.");
-      await seedDefaultProducts();
-      return await getAllProducts(true);
-    }
     return results;
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, COLLECTION_NAME);
@@ -227,6 +229,7 @@ export async function bulkUpdatePrices(percentage: number): Promise<void> {
     querySnapshot.forEach((document) => {
       const data = document.data() as ProductDocument;
       const originalPrice = Number(data.price) || 0;
+      if (originalPrice <= 0) return; // "ask for rate" tyres have no price to change
       const multiplier = 1 + (percentage / 100);
       const newPrice = Math.round(originalPrice * multiplier);
       
@@ -422,190 +425,6 @@ export async function deleteProductImage(imageUrl: string): Promise<void> {
     }
   } catch (error: any) {
     console.warn("Storage item cleanup ignored (possibly using an external image link):", error.message);
-  }
-}
-
-// ---------------------------------------------------------
-// 7. SEED DATA FUNCTION
-// ---------------------------------------------------------
-
-// Exhaustive real Pakistan market default dataset encompassing exactly 12 products
-export const DEFAULT_TIR_PRODUCTS_SEED: Omit<ProductDocument, "id">[] = [
-  // --- HOT SELLING ---
-  {
-    name: "Autogrip F107 Comfort Grip",
-    brand: "Autogrip",
-    size: "185/65R14",
-    price: 12500,
-    category: "hot-selling",
-    stock: 15,
-    feature: "All-season wet grip & stability - 185/65R14",
-    imageUrl: "/src/assets/images/comfort_tire_1781509452553.jpg",
-    description: "Designed for premium everyday passenger cars. Delivers superior compound performance in all seasons with low road noise levels. Size: 185/65R14."
-  },
-  {
-    name: "Autogrip SUV A606 Rugged",
-    brand: "Autogrip",
-    size: "235/60R18",
-    price: 22000,
-    category: "hot-selling",
-    stock: 4, // low stock flag
-    feature: "Off-road rugged tread design - 235/60R18",
-    imageUrl: "/src/assets/images/suv_tire_1781509472580.jpg",
-    description: "Aggressive tread blocks and heavy-duty compound for SUVs. Provides high durability on rugged tracks, gravel, and highway driving alike. Size: 235/60R18."
-  },
-  {
-    name: "General Tire Grabber AT3",
-    brand: "General Tire",
-    size: "265/65R17",
-    price: 28500,
-    category: "hot-selling",
-    stock: 8,
-    feature: "All-terrain robust capability - 265/65R17",
-    imageUrl: "/src/assets/images/suv_tire_1781509472580.jpg",
-    description: "Developed to meet the needs of SUV, pick-up truck and off-road vehicle drivers who want high command and high-traction performance. Size: 265/65R17."
-  },
-  {
-    name: "Bridgestone Turanza T005",
-    brand: "Bridgestone",
-    size: "205/55R16",
-    price: 21000,
-    category: "hot-selling",
-    stock: 12,
-    feature: "Premium comfort & low noise rating - 205/55R16",
-    imageUrl: "/src/assets/images/sport_tire_1781509490802.jpg",
-    description: "Flagship luxury touring tire providing superior control in wet and dry conditions, with fuel efficiency optimization. Size: 205/55R16."
-  },
-
-  // --- NEW BRANDS / NEW ARRIVALS ---
-  {
-    name: "Michelin Pilot Sport 5",
-    brand: "Michelin",
-    size: "225/45R17",
-    price: 35000,
-    category: "new-brands",
-    stock: 3, // low stock flag
-    feature: "Ultra-high performance & control - 225/45R17",
-    imageUrl: "/src/assets/images/sport_tire_1781509490802.jpg",
-    description: "Live each driving moment to the fullest. Dynamic response technology ensures high precision handling and short braking distances. Size: 225/45R17."
-  },
-  {
-    name: "Pirelli Cinturato P7 Eco",
-    brand: "Pirelli",
-    size: "205/60R16",
-    price: 24500,
-    category: "new-brands",
-    stock: 7,
-    feature: "Eco-friendly, low rolling resistance - 205/60R16",
-    imageUrl: "/src/assets/images/comfort_tire_1781509452553.jpg",
-    description: "Green performance luxury tire developed for modern cars. High safety levels, low fuel consumption, and eco-friendly raw materials. Size: 205/60R16."
-  },
-  {
-    name: "Yokohama Geolandar CV G058",
-    brand: "Yokohama",
-    size: "215/70R16",
-    price: 26000,
-    category: "new-brands",
-    stock: 9,
-    feature: "Crossover/SUV quiet touring - 215/70R16",
-    imageUrl: "/src/assets/images/suv_tire_1781509472580.jpg",
-    description: "Formidable wet grip with advanced CV silica compound. Designed to deliver confident handling and long wear life for modern crossovers. Size: 215/70R16."
-  },
-  {
-    name: "Continental PremiumContact 7",
-    brand: "Continental",
-    size: "195/55R15",
-    price: 19500,
-    category: "new-brands",
-    stock: 14,
-    feature: "Outstanding safety & wet braking - 195/55R15",
-    imageUrl: "/src/assets/images/comfort_tire_1781509452553.jpg",
-    description: "Experience absolute driving comfort and peace of mind. Outstanding safety on wet roads and superior wet braking efficiency. Size: 195/55R15."
-  },
-
-  // --- BESTSELLING GLOBAL / FAMOUS Products ---
-  {
-    name: "Dunlop Sport Maxx RT2",
-    brand: "Dunlop",
-    size: "225/40R18",
-    price: 32000,
-    category: "famous",
-    stock: 2, // low stock flag
-    feature: "Ultra-high performance sport traction - 225/40R18",
-    imageUrl: "/src/assets/images/sport_tire_1781509490802.jpg",
-    description: "Champion grip and braking performance. Motorsport-derived compound offers supreme steering precision and curve cornering. Size: 225/40R18."
-  },
-  {
-    name: "Goodyear Eagle F1 Asymmetric 6",
-    brand: "Goodyear",
-    size: "235/35R19",
-    price: 42000,
-    category: "famous",
-    stock: 11,
-    feature: "Max grip, sports performance - 235/35R19",
-    imageUrl: "/src/assets/images/sport_tire_1781509490802.jpg",
-    description: "Ready for anything. Adaptable contact patch ensures extreme asphalt feedback. Excellent performance in both wet and dry tracks. Size: 235/35R19."
-  },
-  {
-    name: "Hankook Ventus S1 evo3 Elite",
-    brand: "Hankook",
-    size: "225/40R18",
-    price: 30000,
-    category: "famous",
-    stock: 6,
-    feature: "Luxury sports OE high response rating - 225/40R18",
-    imageUrl: "/src/assets/images/sport_tire_1781509490802.jpg",
-    description: "Original Equipment (OE) for BMW, Audi, and Mercedes. Highlights high response speed, high durability, and lower rolling noise. Size: 225/40R18."
-  },
-  {
-    name: "Autogrip Winter Grip W609 Extreme",
-    brand: "Autogrip",
-    size: "195/65R15",
-    price: 14000,
-    category: "famous",
-    stock: 5,
-    feature: "Extreme snow & water grip traction - 195/65R15",
-    imageUrl: "/src/assets/images/winter_tire_1781509513584.jpg",
-    description: "Heavy-siped tread design that grips perfectly during heavy rain, wet mud, and cold winter situations. Ensures reliable road security. Size: 195/65R15."
-  }
-];
-
-/**
- * Checks if the products collection is empty and fills it with 12 premium tyres if needed
- */
-export async function seedDefaultProducts(): Promise<void> {
-  try {
-    const q = query(collection(db, COLLECTION_NAME));
-    const querySnapshot = await getDocs(q);
-    
-    if (!querySnapshot.empty) {
-      console.log("Database 'products' collection is already populated. Seeding aborted.");
-      return;
-    }
-
-    console.log("Initiating premium 12 product configurations cloud seed operation.");
-    
-    // Batch write to optimize bandwidth
-    const batch = writeBatch(db);
-    
-    for (let i = 0; i < DEFAULT_TIR_PRODUCTS_SEED.length; i++) {
-      const item = DEFAULT_TIR_PRODUCTS_SEED[i];
-      const cleanBrand = item.brand.toLowerCase().replace(/[^a-z0-9]/g, "-").replace(/-+/g, "-");
-      const customId = `seed-${cleanBrand}-${i + 1}`;
-      const payload = fillCompatibilityFields({
-        ...item,
-        id: customId,
-        createdAt: new Date()
-      });
-      
-      const docRef = doc(db, COLLECTION_NAME, customId);
-      batch.set(docRef, payload);
-    }
-    
-    await batch.commit();
-    console.log("Database seeded successfully with exactly 12 default tires!");
-  } catch (error) {
-    console.error("Failure while running cloud seeding:", error);
   }
 }
 

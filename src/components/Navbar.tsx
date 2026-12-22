@@ -120,7 +120,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
           <div className="flex lg:hidden items-center space-x-2">
             <button
               onClick={() => setDarkMode(!darkMode)}
-              className={`p-1.5 rounded-lg transition-all ${
+              className={`grid h-11 w-11 place-items-center rounded-lg transition-all ${
                 darkMode ? "bg-white/5 text-brand-orange" : "bg-black/5 text-slate-800"
               }`}
               id="theme-toggle-mobile"
@@ -131,7 +131,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
 
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className={`p-1.5 rounded-lg transition-all ${
+              className={`grid h-11 w-11 place-items-center rounded-lg transition-all ${
                 darkMode ? "bg-white/5 text-white" : "bg-black/5 text-slate-800"
               }`}
               aria-label="Toggle navigation menu"

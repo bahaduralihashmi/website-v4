@@ -1,13 +1,4 @@
 // Bridge file forwarding products data queries to our clean Firebase Service
-import { TireProduct } from "../data";
-import { 
-  getAllProducts, 
-  addProduct, 
-  updateProduct, 
-  deleteProduct, 
-  ProductDocument,
-  DEFAULT_TIR_PRODUCTS_SEED
-} from "./firebaseService";
 import { 
   collection, 
   getDocs, 
@@ -22,86 +13,6 @@ export interface CustomReview {
   text: string;
   date: string;
   initials: string;
-}
-
-// Map compatibility fields from FirebaseService Product to TireProduct
-function mapToTireProduct(p: ProductDocument): TireProduct {
-  return {
-    id: p.id,
-    name: p.name,
-    brand: p.brand,
-    size: p.size,
-    feature: p.feature,
-    price: p.price,
-    badge: p.badge || (p.category === "hot-selling" ? "Hot Selling" : p.category === "new-brands" ? "New Arrival" : "Famous"),
-    segment: p.segment || (p.category === "hot-selling" ? "hot" : p.category === "new-brands" ? "new" : "famous"),
-    image: p.image || p.imageUrl,
-    description: p.description || `Premium quality tire from ${p.brand}.`
-  };
-}
-
-// 1. Fetch Tyres from Firestore (migrated to the new 'products' collection)
-export async function getTireProducts(): Promise<TireProduct[]> {
-  try {
-    const list = await getAllProducts();
-    return list.map(mapToTireProduct);
-  } catch (error) {
-    console.warn("Could not load from Firestore 'products', falling back.", error);
-    return SEED_TYRE_PRODUCTS;
-  }
-}
-
-// 2. Add or Edit Tyre in Firestore (migrated to the new 'products' collection)
-export async function saveTireProduct(tire: TireProduct): Promise<void> {
-  const categoryMapped = tire.segment === "hot" ? "hot-selling" : tire.segment === "new" ? "new-brands" : "famous";
-  
-  const payload: Partial<ProductDocument> = {
-    name: tire.name,
-    brand: tire.brand,
-    size: tire.size,
-    feature: tire.feature,
-    price: Number(tire.price),
-    category: categoryMapped as any,
-    segment: tire.segment,
-    badge: tire.badge,
-    imageUrl: tire.image,
-    image: tire.image,
-    stock: 10, // default stock allocation
-    description: tire.description
-  };
-
-  try {
-    // If tire ID starts with custom- or looks like a temp, we check if it is existing in firestore
-    const existing = await getTireProducts();
-    const match = existing.find(e => e.id === tire.id);
-    
-    if (match) {
-      await updateProduct(tire.id, payload);
-    } else {
-      await addProduct({
-        ...payload,
-        name: tire.name,
-        brand: tire.brand,
-        size: tire.size,
-        feature: tire.feature,
-        price: Number(tire.price),
-        category: categoryMapped as any,
-        stock: 10,
-        imageUrl: tire.image
-      } as ProductDocument);
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, `products/${tire.id}`);
-  }
-}
-
-// 3. Delete Tyre from Firestore 'products'
-export async function deleteTireProduct(tireId: string): Promise<void> {
-  try {
-    await deleteProduct(tireId);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, `products/${tireId}`);
-  }
 }
 
 // 4. Fetch Reviews from Firestore
@@ -138,19 +49,7 @@ export async function addReview(review: Omit<CustomReview, "id">): Promise<strin
   }
 }
 
-// Fallback local seed data
-export const SEED_TYRE_PRODUCTS: TireProduct[] = DEFAULT_TIR_PRODUCTS_SEED.map((p, i) => ({
-  id: `seed-${p.brand.toLowerCase()}-${i + 1}`,
-  name: p.name,
-  brand: p.brand,
-  size: p.size,
-  feature: p.feature,
-  price: p.price,
-  badge: p.category === "hot-selling" ? "Hot Selling" : p.category === "new-brands" ? "New Arrival" : "Famous",
-  segment: p.category === "hot-selling" ? "hot" : p.category === "new-brands" ? "new" : "famous",
-  image: p.imageUrl,
-  description: p.description || ""
-}));
+
 
 // Pak-Specific Fitments specifications model structure
 export interface CarFitment {

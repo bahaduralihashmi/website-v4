@@ -9,7 +9,9 @@ export interface TireProduct {
   segment: 'hot' | 'new' | 'famous';
   image: string;
   description: string;
-  stock?: number;
+  stock?: number; // undefined = "ask us for stock"
+  hidden?: boolean; // admin only
+  source?: "list" | "changed" | "own"; // admin only
 }
 
 export interface Review {
