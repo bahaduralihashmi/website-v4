@@ -32,7 +32,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
     { label: "Puncture Repair", page: "emergency" },
     { label: "Reviews", page: "reviews" },
     { label: "Showroom", page: "showroom" },
-    { label: "Inventory Manager", page: "admin", isIconic: true }
+    { label: "Admin", page: "admin", isIconic: true }
   ];
 
   const navItems = isAuthorizedAdmin 
@@ -56,14 +56,14 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
             page="home"
             onNavigate={setCurrentPage}
             aria-label="Haider Brothers Traders home"
-            className="flex items-center group transition-all transform hover:scale-[1.02] active:scale-95 text-left"
+            className="flex shrink-0 items-center group transition-all transform hover:scale-[1.02] active:scale-95 text-left"
             id="navbar-logo-btn"
           >
             <Logo variant="full" darkMode={darkMode} className="h-10 sm:h-12 w-auto" />
           </PageLink>
 
           {/* Desktop Navigation Links (Responsive breakpoint updated to lg to prevent overlapping on tablets) */}
-          <div className="hidden lg:flex items-center space-x-1 xl:space-x-2">
+          <div className="hidden lg:flex items-center xl:space-x-1">
             {navItems.filter((item) => item.page !== "home").map((item) => {
               const isActive = currentPage === item.page;
               return (
@@ -80,7 +80,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
                       : "text-slate-600 hover:text-slate-900 hover:bg-black/5"
                   }`}
                 >
-                  {item.isIconic && <FolderLock className="w-3.5 h-3.5 mr-1 text-brand-orange inline" />}
+                  {item.isIconic && <FolderLock className="w-3.5 h-3.5 mr-1 shrink-0 text-brand-orange inline" />}
                   <span>{item.label}</span>
                   {isActive && (
                     <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-brand-orange rounded-full" />
@@ -91,7 +91,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
           </div>
 
           {/* Right Action panel for Desktop */}
-          <div className="hidden lg:flex items-center space-x-3">
+          <div className="hidden lg:flex shrink-0 items-center space-x-3">
             {/* Theme Toggle Button */}
             <button
               onClick={() => setDarkMode(!darkMode)}
