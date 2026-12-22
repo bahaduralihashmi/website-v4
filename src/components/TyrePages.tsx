@@ -1,6 +1,6 @@
 import { MessageSquare, Phone } from "lucide-react";
 import { BUSINESS_INFO, type TireProduct } from "../data";
-import { BRAND_PAGES, SIZE_PAGES, carsFor, rateLink } from "../catalogue";
+import { BRAND_PAGES, SIZE_PAGES, carsFor, rateLink, slugOf } from "../catalogue";
 import { onTyreImageError, tyreImage } from "../lib/tyreImage";
 import PageLink from "./PageLink";
 import TireCard from "./TireCard";
@@ -85,7 +85,7 @@ export default function TyrePages({ page, products, loading, darkMode, onNavigat
     );
   }
 
-  const tyre = products.find((item) => item.id === `own-${slug}` || item.id === `list-${slug}`);
+  const tyre = products.find((item) => slugOf(item) === slug);
   if (!tyre) return (
     <article className={shell}>
       {crumbs("Tyre")}

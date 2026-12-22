@@ -1,6 +1,6 @@
 // Single source of truth for page addresses, titles and descriptions.
 // Used by the app (navigation) and by scripts/prerender.mjs (static HTML, sitemap).
-import { BRAND_PAGES, CATALOGUE, SIZE_PAGES, carsFor } from "./catalogue";
+import { BRAND_PAGES, CATALOGUE, SIZE_PAGES, carsFor, slugOf } from "./catalogue";
 
 export interface PageSeo { path: string; label: string; title: string; description: string; priority: string; image?: string; parent?: string; tyres?: string[] }
 
@@ -65,7 +65,7 @@ for (const { name, slug, tyres } of SIZE_PAGES) {
   };
 }
 export function tyreSeo(tyre: { id: string; name: string; size: string; image: string }): PageSeo {
-  const slug = tyre.id.replace(/^(list|own)-/, ""), cars = carsFor(tyre.size);
+  const slug = slugOf(tyre), cars = carsFor(tyre.size);
   return {
     path: `/tyres/${slug}`, label: `${tyre.name} ${tyre.size}`, priority: "0.7", parent: "catalogue", image: tyre.image,
     title: `${tyre.name} ${tyre.size} Price in Lahore | HBT`,
@@ -85,7 +85,7 @@ export const pathFor = (page: string) => PAGES[page]?.path || (page.startsWith("
 
 /** Keep the browser tab, description and canonical in step while moving between pages. */
 export function applySeo(page: string, tyres: { id: string; name: string; size: string; image: string }[] = [], loaded = true) {
-  const tyre = page.startsWith("tyre:") ? tyres.find((item) => item.id.replace(/^(list|own)-/, "") === page.slice(5)) : undefined;
+  const tyre = page.startsWith("tyre:") ? tyres.find((item) => slugOf(item) === page.slice(5)) : undefined;
   const seo = tyre ? tyreSeo(tyre) : PAGES[page];
   // A tyre that was removed from the shop should also leave Google.
   const gone = page.startsWith("tyre:") && loaded && !tyre;

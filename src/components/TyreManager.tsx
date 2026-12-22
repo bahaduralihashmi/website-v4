@@ -92,7 +92,7 @@ export default function TyreManager({ darkMode }: { darkMode: boolean }) {
       brand: tyre.brand, model: modelOf(tyre), size: tyre.size,
       type: TYPES.includes(tyre.badge as TyreType) ? tyre.badge : "Car",
       price: tyre.price > 0 ? String(tyre.price) : "", stock: tyre.stock === undefined ? "" : String(tyre.stock),
-      show: tyre.segment, description: tyre.description, image: /\/\/example\.com\//.test(tyre.image) ? "" : tyre.image,
+      show: tyre.segment, description: tyre.description, image: /\/\/example\.com\/|photo-1542282088-fe8426682b8f/.test(tyre.image) ? "" : tyre.image,
     } : EMPTY);
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };

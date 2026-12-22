@@ -96,6 +96,10 @@ export const CATALOGUE: TireProduct[] = LIST.map(([brand, model, size, type, pop
   };
 });
 
+/** "195 / 65 r 15", "195/65/15" and "195-65-15" all become "195/65R15". */
+export const cleanSize = (size: string) =>
+  String(size).toUpperCase().replace(/\s+/g, "").replace(/ZR(?=\d)/, "R").replace(/^(\d{3})[/-](\d{2})[/-]?R?(\d{2}C?)$/, "$1/$2R$3");
+
 const key = (tyre: { name?: string; size?: string }) => `${tyre.name}|${tyre.size}`.toLowerCase().replace(/[^a-z0-9|]/g, "");
 
 /**
@@ -112,7 +116,7 @@ export function mergeCatalogue(records: any[], forAdmin = false): TireProduct[] 
       id: record.id,
       name: record.name || "Tyre",
       brand: String(record.brand || "").trim(),
-      size: record.size || "",
+      size: cleanSize(record.size || ""),
       feature: record.feature || "",
       price: Number(record.price) || 0,
       badge: record.badge || "Car",
@@ -136,17 +140,13 @@ export function mergeCatalogue(records: any[], forAdmin = false): TireProduct[] 
 
 export const ownId = (brand: string, model: string, size: string) => `own-${slugify(`${brand}-${model}-${size}`)}`.slice(0, 120);
 
-/** "195 / 65 r 15" becomes "195/65R15". */
-export const cleanSize = (size: string) => size.toUpperCase().replace(/\s+/g, "").replace(/ZR(?=\d)/, "R");
-
 export const rateLink = (whatsappUrl: string, tyre: TireProduct) =>
   `${whatsappUrl}?text=${encodeURIComponent(`Hello Haider Brothers, please share today's rate and stock for ${tyre.name}, size ${tyre.size}.`)}`;
 
-/** Page key of a tyre. Old records with random IDs have no page of their own. */
-export const tyrePage = (tyre: TireProduct) => {
-  const match = tyre.id.match(/^(?:list|own)-(.+)$/);
-  return match ? `tyre:${match[1]}` : null;
-};
+/** The last part of a tyre's web address. */
+export const slugOf = (tyre: { id: string; name: string; size: string }) =>
+  tyre.id.match(/^(?:list|own)-(.+)$/)?.[1] || slugify(`${tyre.name}-${tyre.size}`);
+export const tyrePage = (tyre: TireProduct) => `tyre:${slugOf(tyre)}`;
 
 const group = (field: "brand" | "size", min: number) =>
   [...new Set(CATALOGUE.map((tyre) => tyre[field]))]
