@@ -15,7 +15,7 @@ export default function FloatingActions({ darkMode, selectedTire }: FloatingActi
       return `${BUSINESS_INFO.whatsappUrl}?text=${encodeURIComponent("Hello Haider Brothers, I need help finding the right tyres for my car. Please share current sizes, prices and availability.")}`;
     }
 
-    const message = `Hello Haider Brothers, I'm interested in this tyre:\n\n• Brand: ${selectedTire.brand}\n• Model: ${selectedTire.name}\n• Size: ${selectedTire.size}\n• Price: PKR ${selectedTire.price.toLocaleString()}\n• Stock: ${selectedTire.stock !== undefined ? `${selectedTire.stock} units` : "Please confirm"}\n\nPlease confirm current stock, fitting availability and delivery options.`;
+    const message = `Hello Haider Brothers, I'm interested in this tyre:\n\n• Brand: ${selectedTire.brand}\n• Model: ${selectedTire.name}\n• Size: ${selectedTire.size}${selectedTire.price > 0 ? `\n• Price: PKR ${selectedTire.price.toLocaleString()}` : ""}\n• Stock: ${selectedTire.stock !== undefined ? `${selectedTire.stock} units` : "Please confirm"}\n\nPlease share today's rate, stock, fitting availability and delivery options.`;
     return `${BUSINESS_INFO.whatsappUrl}?text=${encodeURIComponent(message)}`;
   };
 
@@ -28,7 +28,7 @@ export default function FloatingActions({ darkMode, selectedTire }: FloatingActi
           {selectedTire && (
             <motion.div initial={{ opacity: 0, scale: 0.85, y: 15 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.85, y: 15 }} className={`mr-1 mb-1 p-3.5 rounded-2xl shadow-xl max-w-xs border text-left backdrop-blur-md ${darkMode ? "bg-black/95 border-white/10 text-white" : "bg-white/95 border-slate-200 text-slate-800"}`}>
               <div className="flex items-center space-x-1.5 text-brand-orange text-[10px] uppercase font-mono tracking-wider font-extrabold"><span className="w-1.5 h-1.5 rounded-full bg-brand-orange animate-ping shrink-0" /><span>Direct Product Inquiry</span></div>
-              <p className="text-xs font-bold leading-tight mt-1">{selectedTire.brand} {selectedTire.name}</p>
+              <p className="text-xs font-bold leading-tight mt-1">{selectedTire.name}</p>
               <p className={`text-[10px] leading-snug mt-1 ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Send the tyre specifications directly to HBT on WhatsApp.</p>
             </motion.div>
           )}

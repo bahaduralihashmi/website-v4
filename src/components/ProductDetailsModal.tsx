@@ -1,6 +1,7 @@
 import { onTyreImageError, tyreImage } from "../lib/tyreImage";
-import { X, MessageSquare, ShieldCheck, CheckCircle2, Phone, Compass } from "lucide-react";
+import { X, MessageSquare, ShieldCheck, CheckCircle2, Phone } from "lucide-react";
 import { TireProduct, BUSINESS_INFO } from "../data";
+import { rateLink } from "../catalogue";
 
 interface ProductDetailsModalProps {
   tire: TireProduct | null;
@@ -11,13 +12,7 @@ interface ProductDetailsModalProps {
 export default function ProductDetailsModal({ tire, onClose, darkMode }: ProductDetailsModalProps) {
   if (!tire) return null;
 
-  const waPreFilledText = `Hello Haider Brothers, I want price & stock for ${tire.name} (Size: ${tire.size})`;
-  const encodedText = encodeURIComponent(waPreFilledText);
-  const waLink = `${BUSINESS_INFO.whatsappUrl}?text=${encodedText}`;
-
-  // Calculated physical traits for mock premium display
-  const loadSpeedIndex = tire.size.includes("14") ? "88H" : tire.size.includes("15") ? "91H" : tire.size.includes("16") ? "94V" : tire.size.includes("17") ? "98W" : "103W";
-  const treadwear = tire.brand.toLowerCase() === "michelin" || tire.brand.toLowerCase() === "continental" ? "540 A A" : "400 A A";
+  const waLink = rateLink(BUSINESS_INFO.whatsappUrl, tire);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/80 backdrop-blur-sm animate-fadeIn">
@@ -41,7 +36,7 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
 
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Card Media Section */}
-          <div className="relative aspect-square md:h-full overflow-hidden bg-slate-950">
+          <div className="relative aspect-video md:aspect-auto md:h-full overflow-hidden bg-slate-950">
             <img
               src={tyreImage(tire.image)} onError={onTyreImageError}
               alt={tire.name}
@@ -53,7 +48,7 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
             {/* Image caption absolute */}
             <div className="absolute bottom-6 left-6 right-6">
               <span className="bg-brand-orange text-white text-[10px] font-mono font-bold px-2.5 py-1 rounded-full uppercase tracking-wider block w-fit mb-2">
-                ORIGINAL SPECIFICATIONS
+                {tire.badge}
               </span>
               <h3 className="font-display text-2xl font-extrabold text-white leading-tight">
                 {tire.name}
@@ -75,13 +70,13 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
                     ? "text-rose-500 animate-pulse" 
                     : "text-emerald-500"
                 }`}>
-                  Lahore Stock: {tire.stock !== undefined ? `${tire.stock} Units Remaining` : "Available (In Stock)"}
+                  {tire.stock ? `${tire.stock} in stock` : "Ask us for stock"}
                 </span>
               </div>
 
               <div className="border-b pb-4 border-black/5 dark:border-white/5">
                 <p className={`text-xs leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
-                  {tire.description} Perfect for drivers focused on safety, longevity, and comfortable ride acoustics on both dual highways and local Lahore residential lanes.
+                  {tire.description}
                 </p>
               </div>
 
@@ -96,23 +91,9 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
 
                 <div className={`p-3 rounded-xl border ${darkMode ? "bg-white/5 border-white/5" : "bg-slate-50 border-slate-100"}`}>
                   <span className={`text-[10px] uppercase font-mono tracking-wider block ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                    Load/Speed Rating
-                  </span>
-                  <span className="font-mono text-sm font-bold">{loadSpeedIndex}</span>
-                </div>
-
-                <div className={`p-3 rounded-xl border ${darkMode ? "bg-white/5 border-white/5" : "bg-slate-50 border-slate-100"}`}>
-                  <span className={`text-[10px] uppercase font-mono tracking-wider block ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                    UTQG / Treadwear
-                  </span>
-                  <span className="font-mono text-sm font-bold">{treadwear}</span>
-                </div>
-
-                <div className={`p-3 rounded-xl border ${darkMode ? "bg-white/5 border-white/5" : "bg-slate-50 border-slate-100"}`}>
-                  <span className={`text-[10px] uppercase font-mono tracking-wider block ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
                     Installation
                   </span>
-                  <span className="text-green-500 text-xs font-bold font-mono">FREE AT STORE</span>
+                  <span className="text-sm font-bold">At our shop</span>
                 </div>
               </div>
 
@@ -122,10 +103,6 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Ask us to show the DOT manufacturing date</span>
                 </div>
-                <div className="flex items-center space-x-1.5 text-brand-orange">
-                  <Compass className="w-4 h-4" />
-                  <span>Optimized for Pakistan's heat cycles & road asphalt</span>
-                </div>
               </div>
             </div>
 
@@ -133,14 +110,14 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
             <div className="pt-4 border-t border-black/5 dark:border-white/5 space-y-4">
               <div className="flex items-baseline justify-between">
                 <span className={`text-xs font-mono tracking-wider ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                  Wholesale Unit Price
+                  {tire.price > 0 ? "Price" : "Rate"}
                 </span>
-                <span className="text-brand-orange font-display text-2xl font-black">
-                  PKR {tire.price.toLocaleString()}
+                <span className="text-brand-orange font-display text-xl font-black">
+                  {tire.price > 0 ? `PKR ${tire.price.toLocaleString()}` : "Ask on WhatsApp"}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 {/* Dial Store hotline */}
                 <a
                   href={`tel:${BUSINESS_INFO.phoneRaw}`}
@@ -152,7 +129,7 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
                   id="modal-phone-btn"
                 >
                   <Phone className="w-4 h-4 text-brand-orange" />
-                  <span>Call Store Office</span>
+                  <span>Call us</span>
                 </a>
 
                 {/* WhatsApp Chat prefilled */}
@@ -160,11 +137,11 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
                   href={waLink}
                   target="_blank"
                   rel="noreferrer referrer"
-                  className="flex items-center justify-center space-x-2 bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-white py-3.5 rounded-xl text-xs font-bold shadow-md shadow-green-600/10 transition-all"
+                  className="flex items-center justify-center space-x-2 bg-gradient-to-r from-green-700 to-green-700 hover:from-green-600 hover:to-green-600 text-white py-3.5 rounded-xl text-xs font-bold shadow-md shadow-green-600/10 transition-all"
                   id="modal-wa-btn"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  <span>WhatsApp Secure Order</span>
+                  <span>{tire.price > 0 ? "WhatsApp us" : "Get rate on WhatsApp"}</span>
                 </a>
               </div>
             </div>

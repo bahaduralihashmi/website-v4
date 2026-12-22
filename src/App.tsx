@@ -44,6 +44,7 @@ import FloatingActions from "./components/FloatingActions";
 import VehicleFitmentWidget from "./components/VehicleFitmentWidget";
 import ServicePage from "./components/ServicePages";
 import PageLink from "./components/PageLink";
+import { CATALOGUE, withCatalogue } from "./catalogue";
 import { applySeo, pageFromPath, pathFor } from "./seo";
 import AdminLoginModal from "./components/AdminLoginModal";
 import Promotions from "./components/Promotions";
@@ -107,7 +108,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
   }, []);
   
   // Master API database states loaded dynamically from Firestore
-  const [products, setProducts] = useState<TireProduct[]>([]);
+  const [products, setProducts] = useState<TireProduct[]>(CATALOGUE);
   const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -140,7 +141,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
         stock: p.stock || 0,
         description: p.description || `Premium quality tire from ${p.brand}.`
       }));
-      setProducts(mapped);
+      setProducts(withCatalogue(mapped));
       setLoading(false);
     });
 
@@ -194,7 +195,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
 
   // Derivative Filter for landing sections
   const hotSellingProducts = products.filter(p => p.segment === 'hot');
-  const newArrivalProducts = products.filter(p => p.segment === 'new');
+  const hasPrices = products.some(p => p.price > 0);
 
   // Master Filter and Sorting engine for dynamic Catalogue list
   const filteredCatalogProducts = products.filter((tire) => {
@@ -289,16 +290,16 @@ export default function App({ initialPage }: { initialPage?: string }) {
                 <div className="flex flex-col sm:flex-row items-baseline justify-between mb-8 border-b pb-4 border-black/5 dark:border-white/5">
                   <div>
                     <span className="text-brand-orange font-mono text-xs uppercase font-extrabold tracking-widest">
-                      🔥 Top Seller Index
+                      Popular sizes
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-display font-black tracking-tight mt-1">
-                      Lahore's Demanded Tyres
+                      Tyres for popular cars
                     </h2>
                   </div>
-                  <PageLink page="catalogue" onNavigate={(page) => { setActiveSegment("hot"); goTo(page); }}
+                  <PageLink page="catalogue" onNavigate={(page) => { setActiveSegment("all"); goTo(page); }}
                     className="text-xs font-bold text-brand-orange hover:underline focus:outline-none mt-2 sm:mt-0"
                   >
-                    View All Popular Tyres →
+                    View all tyres →
                   </PageLink>
                 </div>
 
@@ -394,7 +395,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
                 Full Tyre Inventory Catalogue
               </h1>
               <p className={`text-sm mt-3 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                Tyres at our Faisal Town, Lahore shop. Filter by size, brand or price.
+                Search by size or brand, then tap the WhatsApp button for today's rate and stock.
               </p>
             </div>
 
@@ -425,9 +426,9 @@ export default function App({ initialPage }: { initialPage?: string }) {
                 </div>
 
                 {/* Price sorting selection dropdown */}
-                <div>
+                {hasPrices && <div>
                   <span className={`text-xs font-semibold font-mono block mb-1 px-1 ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
-                    Sort by Price Index
+                    Sort by price
                   </span>
                   <select
                     value={priceSort}
@@ -437,25 +438,25 @@ export default function App({ initialPage }: { initialPage?: string }) {
                     }`}
                     id="price-sort-select"
                   >
-                    <option value="none">Database Standards</option>
+                    <option value="none">No sorting</option>
                     <option value="low-high">Price: Low to High</option>
                     <option value="high-low">Price: High to Low</option>
                   </select>
-                </div>
+                </div>}
               </div>
 
               {/* Row 2: Segments */}
               <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/5">
                 <span className={`text-xs font-mono font-bold tracking-wider uppercase block ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                  Filter by Segment Categories
+                  Filter by group
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {[
                     { id: 'all', label: 'All Products' },
-                    { id: 'hot', label: '🔥 Hot Selling' },
+                    { id: 'hot', label: 'Popular sizes' },
                     { id: 'new', label: '🆕 New arrivals' },
-                    { id: 'famous', label: '⭐ Famous Brand Favorites' }
-                  ].map((seg) => (
+                    { id: 'famous', label: 'More tyres' }
+                  ].filter((seg) => seg.id === 'all' || products.some((p) => p.segment === seg.id)).map((seg) => (
                     <button
                       key={seg.id}
                       onClick={() => setActiveSegment(seg.id as any)}
@@ -516,7 +517,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
             {/* Results bar */}
             <div className="flex justify-between items-center mb-6">
               <span className="text-xs font-mono text-slate-400">
-                Found <span className="text-brand-orange font-bold font-sans">{sortedCatalogProducts.length}</span> matching products in Lahore branch
+                Found <span className="text-brand-orange font-bold font-sans">{sortedCatalogProducts.length}</span> tyres
               </span>
               {searchQuery && (
                 <button 
