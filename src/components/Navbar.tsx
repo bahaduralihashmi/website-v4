@@ -72,7 +72,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
                   page={item.page}
                   onNavigate={setCurrentPage}
                   aria-current={isActive ? "page" : undefined}
-                  className={`px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm whitespace-nowrap font-medium transition-all relative flex items-center space-x-1 ${
+                  className={`px-1.5 xl:px-3 py-2 rounded-lg text-xs xl:text-sm whitespace-nowrap font-medium transition-all relative flex items-center space-x-1 ${
                     isActive
                       ? "text-brand-orange font-bold bg-brand-orange/5"
                       : darkMode
@@ -112,7 +112,7 @@ export default function Navbar({ darkMode, setDarkMode, currentPage, setCurrentP
               className="flex items-center space-x-1.5 bg-gradient-to-r from-brand-orange to-red-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md shadow-brand-orange/20 hover:shadow-brand-orange/40 hover:-translate-y-0.5 transition-all"
             >
               <Phone className="w-3.5 h-3.5" />
-              <span className="whitespace-nowrap">24/7 Helpline</span>
+              <span className={`whitespace-nowrap ${isAuthorizedAdmin ? "lg:max-xl:sr-only" : ""}`}>24/7 Helpline</span>
             </a>
           </div>
 
