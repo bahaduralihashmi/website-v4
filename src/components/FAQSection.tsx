@@ -31,23 +31,23 @@ export default function FAQSection({ darkMode }: FAQSectionProps) {
   const FAQS: FAQItem[] = [
     {
       id: "warranty-duration",
-      question: "What official warranty is provided with premium imported tyres from Yokohama, Michelin, and Continental?",
-      answer: "All premium brand tyres (including Yokohama, Michelin, and Continental) purchased from Haider Brothers Faisal Town come with a 5-Year Continuous Structural & Tread Warranty. This warranty protects against tread separation, structural defects, factory compounds failures, and early bulging under standard driving specifications. We assist with 100% genuine claims fast-tracked directly with manufacturer dealers without complications.",
+      question: "Do new tyres come with a warranty?",
+      answer: "Warranty terms are set by the tyre manufacturer and differ by brand and model. Ask us for the terms on the exact tyre before you buy, and keep your receipt for any claim.",
       keywords: ["warranty Yokohama", "Michelin warranty", "Continental tyres Lahore", "imported tyre warranty"],
       category: "warranty"
     },
     {
       id: "tire-installation-benefits",
       question: "Is there a charge for tyre installation, computerized balancing, and nitrogen air filling in Faisal Town showroom?",
-      answer: "No, tyre installation at our Faisal Town showroom is 100% free with the purchase of any tyre set. For seasonal promotional packages or sets of 4 premium tyres, we include computerized 3D wheel alignment, premium computerized wheel balancing, durable tubeless valves, and lifetime nitrogen gas top-up sessions absolutely free. No hidden service charges apply.",
+      answer: "No, tyre installation at our Faisal Town showroom is 100% free with the purchase of any tyre set. For seasonal promotional packages or sets of 4 premium tyres, we include computerized 3D wheel alignment, premium computerized wheel balancing, durable tubeless valves, and nitrogen top-ups free of charge. Please confirm the current offer with us before you buy.",
       keywords: ["free tyre installation", "3D wheel alignment", "wheel balancing Faisal Town", "free nitrogen Lahore"],
       category: "services"
     },
     {
       id: "checking-dot-year",
-      question: "How can I verify the genuine manufacturing year and DOT marking of tyres purchased at Haider Brothers?",
-      answer: "We guarantee 100% authentic tyre imports with visible, untouched DOT stamps. The DOT code is a 4-digit code hot-stamped on the tire sidewall; the first two digits represent the manufacturing week, and the last two represent the year (e.g., '1226' means 12th week of 2026). Haider Brothers never stocks smuggled or expired stock, securing complete legal peace of mind with legal custom imports.",
-      keywords: ["tyre manufacturing year", "how to read DOT markings", "genuine imported tyres", "fresh tyre stock Lahore"],
+      question: "How can I check when a tyre was made?",
+      answer: "Look for the DOT code on the sidewall. Its last four digits show the week and year the tyre was made, so '1226' means week 12 of 2026. Ask us to show you the code before fitting.",
+      keywords: ["tyre manufacturing year", "how to read DOT markings", "fresh tyre stock Lahore"],
       category: "warranty"
     },
     {
@@ -60,7 +60,7 @@ export default function FAQSection({ darkMode }: FAQSectionProps) {
     {
       id: "emergency-road-service",
       question: "What should I do if my sedan tire bursts late at night in Lahore? Do you offer 24/7 emergency roadside support?",
-      answer: "Yes, Haider Brothers operates a dedicated 24 Hours Emergency Roadside Tyre Assistance service. If you encounter a flat tire, puncture, or rim issue late at night anywhere around Faisal Town, Model Town, Gulberg, Johar Town, or Garden Town, call our emergency hotline at +92 302 4594403 immediately. Our responsive mobile service van will dispatch with fresh stock to assist on-site.",
+      answer: "Yes, Haider Brothers operates a dedicated 24 Hours Emergency Roadside Tyre Assistance service. If you encounter a flat tire, puncture, or rim issue late at night anywhere around Faisal Town, Model Town, Gulberg, Johar Town, or Garden Town, call our emergency hotline at +92 302 4594403 immediately. Share your location, car model and tyre size so we can help you on-site.",
       keywords: ["24/7 tyre repair Lahore", "midnight flat tire recovery", "emergency roadside assistance", "mobile tire van Faisal Town"],
       category: "services"
     },
@@ -247,14 +247,6 @@ export default function FAQSection({ darkMode }: FAQSectionProps) {
           <p className="text-[11px] mt-1">Try searching for simple words like "warranty", "3D alignment", or "DOT".</p>
         </div>
       )}
-
-      {/* Extra Service Pledge stamp */}
-      <div className={`mt-8 p-4 rounded-2xl border text-center font-mono text-[10px] ${
-        darkMode ? "bg-brand-orange/5 border-brand-orange/10" : "bg-orange-50/50 border-brand-orange/20"
-      }`}>
-        <span className="text-brand-orange font-bold font-sans">🛡️ CERTIFIED DIRECT CLAIM GUARANTOR: </span>
-        <span className={darkMode ? "text-slate-400" : "text-slate-600"}>We deal strictly in direct legal brand imports on all 2026 batches. No duplicate or high wear compounds guaranteed.</span>
-      </div>
     </section>
   );
 }

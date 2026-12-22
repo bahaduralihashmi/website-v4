@@ -50,7 +50,7 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
         "Free 3D Alignment (PKR 3,500 value)",
         "Premium German Tubeless Valves",
         "Computerized Wheel Balancing Included",
-        "Lifetime Nitrogen topping-up sessions"
+        "Free nitrogen top-ups"
       ],
       duration: "Valid until July 31, 2026",
       actionText: "Claim Bundle on WhatsApp",
@@ -91,7 +91,7 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
       highlightFeatures: [
         "PKR 8,000 Instant Cash Voucher",
         "Free Professional fitting & balancing",
-        "5-Year official structural backup warranty",
+        "Ask us about manufacturer warranty",
         "Complimentary Suspension checkups"
       ],
       duration: "Hurry! Active this week only",
@@ -104,7 +104,7 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
       title: "General Tyre Durability Drive",
       subtitle: "Flat 8% Off on All Local General Tyre Products",
       tagline: "The absolute rugged champion for everyday Lahore traffic and pothole terrains",
-      description: "Specially formulated for Pakistani road conditions. Extreme puncture-resistance and thick reinforcement sidewalls guarantee reliable performance for cabs, sedans, and commercial wagons.",
+      description: "Specially formulated for Pakistani road conditions. Extreme puncture-resistance and thick reinforcement sidewalls suit cabs, sedans, and commercial wagons.",
       badge: {
         text: "High Durability",
         type: "limited"
@@ -113,7 +113,7 @@ export default function Promotions({ darkMode }: { darkMode: boolean }) {
         "Economical Lahore pricing",
         "Reinforced steel belt core protection",
         "Excellent water-channeling grooves",
-        "Unbeatable lifetime warranty terms"
+        "Ask us about manufacturer warranty"
       ],
       duration: "Offer valid on cash payments",
       actionText: "Inquire stock levels",

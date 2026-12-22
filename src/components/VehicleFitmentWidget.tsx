@@ -74,7 +74,7 @@ export default function VehicleFitmentWidget({ darkMode, onFilterSize }: Vehicle
             Find Recommended Tyre Size by Vehicle model
           </h3>
           <p className={`text-xs mt-1 ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-            Configure your car's profile to extract the certified OEM tire dimensions immediately.
+            Choose your car to see a suggested size, then check it against the size printed on your current tyre.
           </p>
         </div>
         

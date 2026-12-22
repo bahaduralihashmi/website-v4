@@ -22,8 +22,10 @@ export interface Review {
 
 export const BUSINESS_INFO = {
   name: "Haider Brothers Traders",
-  rating: 4.8,
-  reviewsCount: 5,
+  // Copied from the Google Maps profile. Update all three together.
+  rating: 5.0,
+  reviewsCount: 28,
+  ratingAsOf: "December 2026",
   phone: "+92 302 4594403",
   phoneRaw: "+923024594403",
   whatsappUrl: "https://wa.me/923024594403",

@@ -58,7 +58,7 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
               <h3 className="font-display text-2xl font-extrabold text-white leading-tight">
                 {tire.name}
               </h3>
-              <p className="text-xs text-slate-300 mt-1">Authorized Import & Supply</p>
+              <p className="text-xs text-slate-300 mt-1">Haider Brothers Traders, Lahore</p>
             </div>
           </div>
 
@@ -120,7 +120,7 @@ export default function ProductDetailsModal({ tire, onClose, darkMode }: Product
               <div className="space-y-2 pt-1 font-mono text-[11px]">
                 <div className="flex items-center space-x-1.5 text-emerald-500">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Official Year Manufacturing Date Warranted</span>
+                  <span>Ask us to show the DOT manufacturing date</span>
                 </div>
                 <div className="flex items-center space-x-1.5 text-brand-orange">
                   <Compass className="w-4 h-4" />

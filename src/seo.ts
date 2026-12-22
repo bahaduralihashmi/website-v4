@@ -11,7 +11,7 @@ export const PAGES: Record<string, PageSeo> = {
   catalogue: {
     path: "/catalogue", label: "Catalogue", priority: "0.9",
     title: "Tyre Prices in Lahore | Car & SUV Tyre Catalogue | HBT",
-    description: "Browse tyres in stock at Haider Brothers Traders, Faisal Town Lahore. Filter by brand, size and price, order online or ask for today's price on WhatsApp.",
+    description: "Car and SUV tyres at Haider Brothers Traders, Faisal Town Lahore. Search by brand, size and price, order online or ask for today's price on WhatsApp.",
   },
   sizes: {
     path: "/tyre-size-guide", label: "Tyre Size Guide", priority: "0.8",

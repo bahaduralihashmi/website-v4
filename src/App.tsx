@@ -124,7 +124,10 @@ export default function App({ initialPage }: { initialPage?: string }) {
     
     // Subscribe to live products collection updates
     const unsubscribeProducts = onProductsSnapshot((snapshotList) => {
-      const mapped = snapshotList.map(p => ({
+      // Unfinished records (no brand, or a sample photo) stay in the Inventory Manager
+      // and appear here by themselves once they are completed.
+      const ready = snapshotList.filter((p) => String(p.brand || "").trim() && !/\/\/example\.com\//.test(p.image || p.imageUrl || ""));
+      const mapped = ready.map(p => ({
         id: p.id,
         name: p.name,
         brand: p.brand,
@@ -252,7 +255,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
             {/* HIGH SEO TEXT SECTION & KEYWORDS */}
             <section className={`py-6 border-y ${darkMode ? "bg-black/10 border-white/5" : "bg-slate-100 border-slate-200"}`}>
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs tracking-wide font-mono opacity-85">
-                <span>⚡ LAHORE INDUSTRIAL TRADING CORP • RETAIL & WHOLESALE RATES ON BRAND NEW TYRES IN FAISAL TOWN • CERTIFIED GERMAN TUNE-UP & ALIGNMENT STAGES</span>
+                <span>RETAIL & WHOLESALE TYRES IN FAISAL TOWN, LAHORE • FITTING • BALANCING • 3D WHEEL ALIGNMENT</span>
               </div>
             </section>
 
@@ -281,7 +284,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
             </section>
 
             {/* FEATURED: HOT SELLING TYRES LISTING */}
-            <section id="hot" className={`py-12 ${darkMode ? "bg-brand-dark/95" : "bg-white"}`}>
+            {hotSellingProducts.length > 0 && <section id="hot" className={`py-12 ${darkMode ? "bg-brand-dark/95" : "bg-white"}`}>
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col sm:flex-row items-baseline justify-between mb-8 border-b pb-4 border-black/5 dark:border-white/5">
                   <div>
@@ -310,7 +313,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
                   ))}
                 </div>
               </div>
-            </section>
+            </section>}
 
             {/* BRAND DIFFERENTIATORS BENTO GRAPH DISPLAY SECTION */}
             <section className={`py-20 ${darkMode ? "bg-black/30" : "bg-slate-100"}`}>
@@ -318,29 +321,29 @@ export default function App({ initialPage }: { initialPage?: string }) {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                   <div>
                     <span className="text-brand-orange font-mono text-xs uppercase font-extrabold">
-                      🛡️ Premium Security and Quality Safety
+                      Tyres and service in one place
                     </span>
                     <h2 className="text-3xl font-display font-black tracking-tight mt-2 leading-tight">
                       Why Faisal Town Chooses Haider Brothers Traders?
                     </h2>
                     <p className={`text-sm mt-3 leading-relaxed ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                      Our mission is to guarantee maximum safety rating, high speed response, comfortable suspensions, and durable tyre lifespan for everyday Pakistani passenger sedans and heavy commercial vehicles. We operate 24 hours a day to prevent vehicle emergencies and offer full high-grade premium warranty validation.
+                      We supply and fit tyres for cars, SUVs and commercial vehicles, and we are open 24 hours a day. Tell us your car and how you drive, and we will help you choose the right size.
                     </p>
 
                     <div className="space-y-4 mt-6">
                       <div className="flex items-start space-x-3">
                         <span className="p-1 px-1.8 rounded-lg bg-brand-orange/10 text-brand-orange font-bold text-xs mt-0.5">✔</span>
                         <div>
-                          <h4 className="font-bold text-sm">German 3D Wheel Alignment stages</h4>
-                          <p className={`text-xs ${darkMode ? "text-slate-400" : "text-slate-500"}`}>We restore precise steering control & eliminate early tyre scrubbing.</p>
+                          <h4 className="font-bold text-sm">3D wheel alignment</h4>
+                          <p className={`text-xs ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Helps your car drive straight and your tyres wear evenly.</p>
                         </div>
                       </div>
 
                       <div className="flex items-start space-x-3">
                         <span className="p-1 px-1.8 rounded-lg bg-brand-orange/10 text-brand-orange font-bold text-xs mt-0.5">✔</span>
                         <div>
-                          <h4 className="font-bold text-sm">100% Genuine Certified Imports</h4>
-                          <p className={`text-xs ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Say no to smuggling issues. Enjoy legal security with real DOT manufacturing years.</p>
+                          <h4 className="font-bold text-sm">Check the tyre before you buy</h4>
+                          <p className={`text-xs ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Ask us to show you the DOT code, so you can see the week and year it was made.</p>
                         </div>
                       </div>
                     </div>
@@ -349,47 +352,21 @@ export default function App({ initialPage }: { initialPage?: string }) {
                   <div className={`p-6 sm:p-8 rounded-3xl border ${
                     darkMode ? "bg-[#1c1c24] border-white/5 shadow-2xl" : "bg-white border-slate-200/80 shadow-md"
                   }`}>
-                    <h4 className="font-display font-black text-l uppercase text-brand-orange text-center mb-6">
-                      ⚙️ Core Service Statistics
-                    </h4>
-                    
-                    <div className="space-y-4">
-                      <div>
-                        <div className="flex justify-between text-xs font-mono font-bold mb-1">
-                          <span>Original Custom Warranty Claim Ratio</span>
-                          <span className="text-brand-orange">100% Guaranteed</span>
-                        </div>
-                        <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-black/30 overflow-hidden">
-                          <div className="h-full bg-brand-orange w-full"></div>
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-xs font-mono font-bold mb-1">
-                          <span>Response Speed under Emergency (Minutes)</span>
-                          <span className="text-brand-orange">Within 25 Mins</span>
-                        </div>
-                        <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-black/30 overflow-hidden">
-                          <div className="h-full bg-brand-orange" style={{ width: "95%" }}></div>
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-xs font-mono font-bold mb-1">
-                          <span>Certified Import Tyre Compound Durability</span>
-                          <span className="text-brand-orange">50,000+ Kilometers</span>
-                        </div>
-                        <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-black/30 overflow-hidden">
-                          <div className="h-full bg-brand-orange" style={{ width: "90%" }}></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-4 bg-brand-orange/5 border border-brand-orange/10 rounded-xl text-center mt-6">
-                      <span className="text-xs font-semibold text-brand-orange font-mono">
-                        🔥 CERTIFIED REPUTATION FOR QUALITY FITTING
-                      </span>
-                    </div>
+                    <h3 className="font-display font-black text-xl text-brand-orange mb-5">What we do</h3>
+                    <ul className="space-y-3 text-sm">
+                      {[
+                        ["catalogue", "Car, SUV and commercial tyres"],
+                        ["alignment", "3D wheel alignment and wheel balancing"],
+                        ["emergency", "Puncture repair, 24 hours a day"],
+                        ["sizes", "Help finding the right tyre size"],
+                      ].map(([page, label]) => (
+                        <li key={page}>
+                          <PageLink page={page} onNavigate={goTo} className="flex items-center justify-between gap-3 rounded-xl border border-slate-500/20 p-4 font-semibold hover:border-brand-orange">
+                            <span>{label}</span><ChevronRight className="w-4 h-4 text-brand-orange shrink-0" />
+                          </PageLink>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </div>
@@ -411,13 +388,13 @@ export default function App({ initialPage }: { initialPage?: string }) {
             {/* Header intro */}
             <div className="text-center max-w-2xl mx-auto mb-12" id="catalog-grid-top">
               <span className="text-xs font-mono tracking-widest uppercase bg-brand-orange/10 text-brand-orange px-3.5 py-1.5 rounded-full font-bold inline-block">
-                Distributer Price Index
+                Tyre prices
               </span>
               <h1 className="text-3xl sm:text-5xl font-display font-black tracking-tight mt-4">
                 Full Tyre Inventory Catalogue
               </h1>
               <p className={`text-sm mt-3 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                Live stock records connected to Faisal Town Lahore branch. Filter by sizes, manufacturers, segment highlights, or order by price index instantly.
+                Tyres at our Faisal Town, Lahore shop. Filter by size, brand or price.
               </p>
             </div>
 
@@ -568,17 +545,25 @@ export default function App({ initialPage }: { initialPage?: string }) {
                 darkMode ? "bg-white/5 border-white/10" : "bg-slate-50 border-slate-200"
               } max-w-md mx-auto`}>
                 <span className="text-4xl block mb-3">🔍</span>
-                <h4 className="font-display font-bold text-md text-brand-orange">No exact specification tyre found</h4>
+                <h4 className="font-display font-bold text-md text-brand-orange">{products.length ? "No matching tyre found" : "Ask us for today's stock and prices"}</h4>
                 <p className={`text-xs mt-2 leading-relaxed ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                  We might still have warehouse stock of size custom model '{searchQuery}'! Please call or shoot a direct WhatsApp to our sales desk.
+                  {products.length ? "We may still have it in the shop." : "Our online list is being updated."} Call or WhatsApp us with your car model or tyre size{searchQuery ? ` (${searchQuery})` : ""}.
                 </p>
                 <div className="mt-6 flex justify-center space-x-3">
-                  <button
+                  {products.length > 0 && <button
                     onClick={() => { setSelectedBrand("All"); setActiveSegment("all"); setSearchQuery(""); }}
                     className="bg-brand-orange text-white text-xs px-4 py-2 rounded-xl transition-all hover:bg-brand-orange-dark font-medium"
                   >
-                    Reset Filter options
-                  </button>
+                    Show all tyres
+                  </button>}
+                  <a
+                    href={`${BUSINESS_INFO.whatsappUrl}?text=${encodeURIComponent(`Hello Haider Brothers, please share price and stock for: ${searchQuery}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-green-700 text-white text-xs px-4 py-2 rounded-xl font-medium"
+                  >
+                    WhatsApp us
+                  </a>
                   <a
                     href={`tel:${BUSINESS_INFO.phoneRaw}`}
                     className={`text-xs px-4 py-2 border rounded-xl transition-all ${
@@ -717,10 +702,10 @@ export default function App({ initialPage }: { initialPage?: string }) {
                 <Logo variant="full" darkMode={darkMode} className="h-12 w-auto -ml-3" />
               </div>
               <p className="leading-relaxed">
-                Premium quality wholesaler and certified dealer of brand new tyres. We specialize in providing verified fresh manufacturing date imports, computer balancing, and 3D wheel alignments in Faisal Town Lahore.
+                Retail and wholesale tyre shop in Faisal Town, Lahore. Brand new tyres, fitting, wheel balancing and 3D wheel alignment.
               </p>
               <div className="flex items-center space-x-1 font-mono text-[10px] text-brand-orange">
-                <span>⭐ 4.8 Ratings • Direct Google Mapping verified</span>
+                <span>⭐ {BUSINESS_INFO.rating.toFixed(1)} on Google ({BUSINESS_INFO.reviewsCount} ratings, {BUSINESS_INFO.ratingAsOf})</span>
               </div>
             </div>
 
@@ -776,7 +761,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
 
           <div className="pt-8 border-t border-black/5 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 text-center">
             <p className="mb-4 sm:mb-0">
-              © {new Date().getFullYear()} Haider Brothers Traders Lahore. All Rights Reserved. Fully optimized in production under Pakistan wholesale regulations.
+              © {new Date().getFullYear()} Haider Brothers Traders Lahore. All Rights Reserved.
               <button
                 onClick={() => {
                   if (isAuthorizedAdmin) {
@@ -795,9 +780,8 @@ export default function App({ initialPage }: { initialPage?: string }) {
               </button>
             </p>
             <div className="flex items-center space-x-1 text-center justify-center">
-              <span>Drive Safely with certified tyre sizes</span>
+              <span>Drive safely</span>
               <Heart className="w-3.5 h-3.5 text-brand-orange fill-current" />
-              <span>& robust grip safety rules</span>
             </div>
           </div>
         </div>

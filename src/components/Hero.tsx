@@ -78,7 +78,7 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
           <div className="lg:col-span-7 space-y-8">
             <motion.div variants={itemVariants} className="inline-flex items-center space-x-2 bg-brand-orange/10 dark:bg-brand-orange/15 border border-brand-orange/30 px-3.5 py-1.5 rounded-full text-brand-orange">
               <Sparkles className="w-4 h-4" />
-              <span className="text-xs font-mono font-semibold tracking-wider uppercase">Faisal Town's #1 Rated Tyre Store</span>
+              <span className="text-xs font-mono font-semibold tracking-wider uppercase">{BUSINESS_INFO.rating.toFixed(1)} ★ on Google • {BUSINESS_INFO.reviewsCount} ratings</span>
             </motion.div>
 
             <motion.div variants={itemVariants} className="space-y-4">
@@ -91,8 +91,8 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
               <p className={`text-base sm:text-lg max-w-xl ${
                 darkMode ? "text-slate-300" : "text-slate-600"
               }`}>
-                Authorized distributor of world-renowned tyre brands in Lahore. From high-speed touring tyres to rugged off-road compounds, enjoy 
-                <span className="text-brand-orange font-semibold"> 24/7 emergency tyre repairs</span> & alignment services.
+                New tyres for cars, SUVs and commercial vehicles, fitted at our shop. We also offer 
+                <span className="text-brand-orange font-semibold"> 24/7 emergency tyre repairs</span> and wheel alignment.
               </p>
             </motion.div>
 
@@ -123,8 +123,8 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
             {/* Micro badges */}
             <motion.div variants={itemVariants} className="grid grid-cols-3 gap-4 border-t pt-8 border-black/5 dark:border-white/5">
               <div className="flex flex-col">
-                <span className="text-brand-orange font-display text-2xl font-bold">100% Original</span>
-                <span className={`text-xs ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Authentic Import Warranty</span>
+                <span className="text-brand-orange font-display text-2xl font-bold">New Tyres</span>
+                <span className={`text-xs ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Car, SUV & commercial</span>
               </div>
               <div className="flex flex-col">
                 <span className="text-brand-orange font-display text-2xl font-bold">24/7 Hours</span>
@@ -132,7 +132,7 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
               </div>
               <div className="flex flex-col">
                 <span className="text-brand-orange font-display text-2xl font-bold">Same Day</span>
-                <span className={`text-xs ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Instant Fitting & Tuning</span>
+                <span className={`text-xs ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Tyre fitting</span>
               </div>
             </motion.div>
           </div>
@@ -150,8 +150,8 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
               <div className="flex items-start justify-between">
                 <div>
                   <span className={`text-xs font-mono tracking-wider uppercase block ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Google Reviews</span>
-                  <h3 className="text-2xl font-display font-extrabold mt-1 text-brand-orange">4.8 ★ Rating</h3>
-                  <p className={`text-xs mt-2 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>Overwhelming praise for swift customer support & precise alignment.</p>
+                  <h3 className="text-2xl font-display font-extrabold mt-1 text-brand-orange">{BUSINESS_INFO.rating.toFixed(1)} ★ Rating</h3>
+                  <p className={`text-xs mt-2 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>From {BUSINESS_INFO.reviewsCount} ratings on Google Maps, {BUSINESS_INFO.ratingAsOf}.</p>
                 </div>
                 <div className="flex space-x-1 bg-brand-orange/10 p-2 rounded-xl text-brand-orange">
                   <Star className="w-5 h-5 fill-current" />
@@ -175,7 +175,7 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
                   </div>
                 </div>
                 <span className={`text-[11px] font-medium tracking-wide ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                  Verified Customer Comments on Maps
+                  See customer reviews on Google Maps
                 </span>
               </div>
             </motion.div>
@@ -208,9 +208,9 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
               <div className="w-10 h-10 rounded-xl bg-green-500/10 text-green-500 flex items-center justify-center mb-4">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h4 className="font-display font-bold text-lg">100% Genuine</h4>
+              <h4 className="font-display font-bold text-lg">Check the Date</h4>
               <p className={`text-xs mt-1 ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                Authorized dealer of global and local major brands.
+                Ask to see the DOT code showing when your tyre was made.
               </p>
             </motion.div>
 
@@ -239,7 +239,7 @@ export default function Hero({ darkMode, onNavigate }: HeroProps) {
           <p className={`text-center font-mono text-xs tracking-widest uppercase mb-6 ${
             darkMode ? "text-slate-400" : "text-slate-500"
           }`}>
-            Official Retailer / Authorized Distributor Of Premium Brands
+            Tyre brands
           </p>
           
           <div className="relative w-full overflow-hidden whitespace-nowrap py-4">
