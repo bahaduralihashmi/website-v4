@@ -436,7 +436,7 @@ export default function InventoryManager({ darkMode, onRefreshProducts }: Invent
           {isOnline ? (
             <span className="flex items-center space-x-1.5 text-emerald-500">
               <Wifi className="w-4 h-4" />
-              <span className="font-bold">SYSTEM ONLINE (bahaduralimunnabhai@gmail.com)</span>
+              <span className="font-bold">SYSTEM ONLINE</span>
             </span>
           ) : (
             <span className="flex items-center space-x-1.5 text-rose-500">

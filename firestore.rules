@@ -5,6 +5,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Only the shop owner is staff. Any other signed-in account gets no access.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'bahaduralimunnabhai@gmail.com';
+    }
+
     function isValidId(id) {
       return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
@@ -91,17 +96,17 @@ service cloud.firestore {
 
     match /products/{productId} {
       allow read: if true;
-      allow create: if (request.auth != null || productId.startsWith('seed-')) && isValidId(productId) && isValidProduct(incoming());
-      allow update: if request.auth != null && isValidId(productId) && isValidProduct(incoming());
-      allow delete: if request.auth != null && isValidId(productId);
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow update: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow delete: if isAdmin() && isValidId(productId);
     }
 
     match /test/connection { allow read: if true; }
 
     match /tyres/{tyreId} {
       allow read: if true;
-      allow create, update: if isValidId(tyreId) && isValidTireProduct(incoming());
-      allow delete: if isValidId(tyreId);
+      allow create, update: if isAdmin() && isValidId(tyreId) && isValidTireProduct(incoming());
+      allow delete: if isAdmin() && isValidId(tyreId);
     }
 
     match /reviews/{reviewId} {
@@ -111,21 +116,21 @@ service cloud.firestore {
     }
 
     match /visitors/{visitorId} {
-      allow read: if request.auth != null;
+      allow read: if isAdmin();
       allow create: if isValidId(visitorId) && isValidVisitorLog(incoming());
       allow update, delete: if false;
     }
 
     match /subscribers/{subscriberId} {
-      allow read: if request.auth != null;
+      allow read: if isAdmin();
       allow create: if isValidId(subscriberId) && isValidSubscriber(incoming());
       allow update, delete: if false;
     }
 
     match /orders/{orderDocId} {
       allow create: if isValidId(orderDocId) && isValidOrder(incoming());
-      allow read: if request.auth != null;
-      allow update, delete: if request.auth != null;
+      allow read: if isAdmin();
+      allow update, delete: if isAdmin();
     }
   }
 }

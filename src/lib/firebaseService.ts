@@ -18,6 +18,7 @@ import {
   signOut, 
   onAuthStateChanged, 
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   User
 } from "firebase/auth";
 import { 
@@ -304,17 +305,44 @@ export async function filterByCategory(category: "hot-selling" | "new-brands" | 
 // 4. AUTHENTICATION FUNCTIONS
 // ---------------------------------------------------------
 
+const ADMIN_EMAIL = "bahaduralimunnabhai@gmail.com";
+export const isAdminEmail = (email?: string | null) => (email || "").trim().toLowerCase() === ADMIN_EMAIL;
+
+const AUTH_MESSAGES: Record<string, string> = {
+  "auth/invalid-credential": "Wrong email or password. Check both, or use \"Forgot password\".",
+  "auth/wrong-password": "Wrong email or password. Check both, or use \"Forgot password\".",
+  "auth/user-not-found": "Wrong email or password. Check both, or use \"Forgot password\".",
+  "auth/invalid-email": "That email address is not written correctly.",
+  "auth/user-disabled": "This account has been disabled in Firebase.",
+  "auth/too-many-requests": "Too many tries. Wait a few minutes, or reset your password.",
+  "auth/network-request-failed": "No connection. Check your internet and try again.",
+  "auth/operation-not-allowed": "Email login is turned off in Firebase. Turn on Authentication > Sign-in method > Email/Password.",
+  "auth/configuration-not-found": "Email login is not set up in Firebase. Turn on Authentication > Sign-in method > Email/Password.",
+};
+const authMessage = (error: any, fallback: string) =>
+  AUTH_MESSAGES[error?.code] || (error?.code ? `${fallback} (${error.code})` : fallback);
+
+/** Emails a Firebase password reset link. */
+export async function resetAdminPassword(email: string): Promise<void> {
+  try {
+    await sendPasswordResetEmail(auth, email.trim());
+  } catch (error: any) {
+    throw new Error(authMessage(error, "Could not send the reset email."));
+  }
+}
+
 /**
  * Authenticates an administrator using standard email and password
  */
 export async function loginAdmin(email: string, password: string): Promise<User> {
   try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    return userCredential.user;
+    const { user } = await signInWithEmailAndPassword(auth, email.trim(), password);
+    if (isAdminEmail(user.email)) return user;
   } catch (error: any) {
-    console.error("Login attempt failed:", error);
-    throw new Error(error.message || "Invalid authentication credentials.");
+    throw new Error(authMessage(error, "Login failed."));
   }
+  await signOut(auth);
+  throw new Error("This account is not allowed to manage the shop.");
 }
 
 /**

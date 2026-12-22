@@ -31,7 +31,7 @@ import {
   addReview, 
   SEED_TYRE_PRODUCTS 
 } from "./lib/tireService";
-import { checkAuthState, logVisitorInfo, onProductsSnapshot } from "./lib/firebaseService";
+import { checkAuthState, isAdminEmail, logVisitorInfo, onProductsSnapshot } from "./lib/firebaseService";
 
 import Navbar from "./components/Navbar";
 import Logo from "./components/Logo";
@@ -84,7 +84,7 @@ export default function App({ initialPage }: { initialPage?: string }) {
   const [currentUser, setCurrentUser] = useState<any | null>(null);
   const [showAdminLoginModal, setShowAdminLoginModal] = useState<boolean>(false);
   
-  const isAuthorizedAdmin = currentUser?.email === "bahaduralimunnabhai@gmail.com";
+  const isAuthorizedAdmin = isAdminEmail(currentUser?.email);
 
   // Redirect to home if unauthenticated user somehow sits on admin route
   useEffect(() => {
@@ -802,7 +802,8 @@ export default function App({ initialPage }: { initialPage?: string }) {
       <AdminLoginModal
         isOpen={showAdminLoginModal}
         onClose={() => setShowAdminLoginModal(false)}
-        onSuccess={() => {
+        onSuccess={(user) => {
+          setCurrentUser(user); // set first, so the admin page does not bounce back to home
           setCurrentPage("admin");
           window.scrollTo({ top: 0 });
         }}
